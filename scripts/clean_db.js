@@ -2,15 +2,30 @@
 // Wipes all mock/test text, projects, chat messages, protocol versions, and audit entries
 // Resets database to pristine production state for live data only.
 
-require('dotenv').config();
+const fs = require('fs');
+const path = require('path');
+const dotenv = require('dotenv');
 const { Client } = require('pg');
 
+const rootDir = path.resolve(__dirname, '..');
+const envLocalPath = path.join(rootDir, '.env.local');
+if (fs.existsSync(envLocalPath)) {
+  dotenv.config({ path: envLocalPath });
+}
+dotenv.config({ path: path.join(rootDir, '.env') });
+
 const connectionString =
+  process.env.DATABASE_URL_UNPOOLED ||
   process.env.DATABASE_URL ||
   'postgresql://postgres:password@localhost:5432/clinresearch';
 
 async function cleanDatabase() {
-  const client = new Client({ connectionString });
+  const client = new Client({
+    connectionString,
+    ssl: process.env.DATABASE_URL || process.env.DATABASE_URL_UNPOOLED
+      ? { rejectUnauthorized: false }
+      : false,
+  });
   try {
     console.log('Connecting to NeonDB PostgreSQL...');
     await client.connect();

@@ -92,11 +92,11 @@ class _Stage4DiscussionViewState extends ConsumerState<Stage4DiscussionView> wit
             tabs: [
               Tab(
                 icon: const Icon(Icons.chat_bubble_outline_rounded, size: 18),
-                text: 'Project Chat (${project.chatMessages.length})',
+                text: 'Chat (${project.chatMessages.length})',
               ),
               Tab(
                 icon: const Icon(Icons.fact_check_outlined, size: 18),
-                text: 'Feasibility Scorecard (${feasibility.allPassed ? "Aligned" : "In Progress"})',
+                text: 'Feasibility (${feasibility.allPassed ? "Done" : "Pending"})',
               ),
             ],
           ),
@@ -128,8 +128,8 @@ class _Stage4DiscussionViewState extends ConsumerState<Stage4DiscussionView> wit
                         Expanded(
                           child: Text(
                             isDoctor
-                                ? 'Collaborating with Researcher ${project.ownerName} on ${project.clinicalArea}'
-                                : 'Collaborating with Specialist Mentor $partnerName (${project.assignedSpecialist?.specialty ?? "Cardiovascular Medicine"})',
+                                ? 'With ${project.ownerName} • ${project.clinicalArea}'
+                                : 'Mentor: $partnerName',
                             style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -300,41 +300,6 @@ class _Stage4DiscussionViewState extends ConsumerState<Stage4DiscussionView> wit
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Card(
-                      child: Padding(
-                        padding: const EdgeInsets.all(14),
-                        child: Row(
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.all(8),
-                              decoration: BoxDecoration(
-                                color: AppTheme.doctorColor.withValues(alpha: 0.12),
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: const Icon(Icons.verified_outlined, color: AppTheme.doctorColor, size: 22),
-                            ),
-                            const SizedBox(width: 12),
-                            const Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    'Pre-Protocol Feasibility Alignment',
-                                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
-                                  ),
-                                  Text(
-                                    'Both researcher and specialist verify operational viability before protocol generation.',
-                                    style: TextStyle(fontSize: 11.5, color: AppTheme.textSecondary),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-
                     _buildCheckTile(
                       title: 'Patient Cohort Access Confirmed',
                       subtitle: 'Expected volume of target subjects (≥65 HFpEF) available at study site.',
@@ -416,7 +381,7 @@ class _Stage4DiscussionViewState extends ConsumerState<Stage4DiscussionView> wit
                             ),
                             const SizedBox(height: 4),
                             const Text(
-                              'As the designated specialist, you evaluate study feasibility. You can endorse all checklist criteria to unlock Stage 05 (Study Plan) for the researcher.',
+                              'Endorse all criteria to unlock Stage 05.',
                               style: TextStyle(fontSize: 11, color: AppTheme.textPrimary, height: 1.3),
                             ),
                             const SizedBox(height: 10),
@@ -436,14 +401,14 @@ class _Stage4DiscussionViewState extends ConsumerState<Stage4DiscussionView> wit
                                   );
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     const SnackBar(
-                                      content: Text('Feasibility Endorsed! Stage 05 (Study Plan) is now unlocked.'),
+                                      content: Text('Feasibility endorsed. Stage 05 unlocked.'),
                                       backgroundColor: AppTheme.doctorColor,
-                                      behavior: SnackBarBehavior.floating,
+                                      behavior: SnackBarBehavior.fixed,
                                     ),
                                   );
                                 },
                                 icon: const Icon(Icons.check_circle_rounded, size: 16),
-                                label: const Text('Endorse All Feasibility & Unlock Stage 05'),
+                                label: const Text('Endorse & Unlock Stage 5'),
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: AppTheme.doctorColor,
                                   padding: const EdgeInsets.symmetric(vertical: 10),
@@ -468,7 +433,7 @@ class _Stage4DiscussionViewState extends ConsumerState<Stage4DiscussionView> wit
                             const SizedBox(width: 8),
                             Expanded(
                               child: Text(
-                                'Awaiting Specialist Endorsement: Your mentor doctor ($partnerName) reviews feasibility. Once endorsed, Stage 05 will be unlocked for you.',
+                                'Awaiting endorsement from $partnerName to unlock Stage 05.',
                                 style: const TextStyle(fontSize: 11.5, color: Color(0xFF1E3A8A), height: 1.3),
                               ),
                             ),
@@ -490,7 +455,7 @@ class _Stage4DiscussionViewState extends ConsumerState<Stage4DiscussionView> wit
                             const SizedBox(width: 8),
                             Expanded(
                               child: Text(
-                                'Feasibility Fully Endorsed! Both Researcher and Doctor can proceed to Stage 05: Study Plan Builder.',
+                                'Feasibility endorsed. Ready for Stage 05.',
                                 style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: AppTheme.doctorColor, height: 1.3),
                               ),
                             ),
@@ -510,7 +475,7 @@ class _Stage4DiscussionViewState extends ConsumerState<Stage4DiscussionView> wit
                               }
                             : null,
                         icon: const Icon(Icons.arrow_forward_rounded, size: 18),
-                        label: const Text('Proceed to Stage 05: Study Plan Builder'),
+                        label: const Text('Next: Study Plan'),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppTheme.primaryNavy,
                           padding: const EdgeInsets.symmetric(vertical: 14),

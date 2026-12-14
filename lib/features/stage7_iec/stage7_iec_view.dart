@@ -22,64 +22,28 @@ class Stage7IecView extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header Card
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(14),
-              child: Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: AppTheme.accentTeal.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: const Icon(Icons.security_rounded, color: AppTheme.accentTeal, size: 22),
-                  ),
-                  const SizedBox(width: 12),
-                  const Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Stage 07: Institutional Ethics Committee (IEC) Readiness',
-                          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
-                        ),
-                        Text(
-                          'Prepare submission documentation, informed consent, participant information sheets, and safety safeguards.',
-                          style: TextStyle(fontSize: 11.5, color: AppTheme.textSecondary),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 14),
-
           // Regulatory Disclaimer Alert
           Container(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             decoration: BoxDecoration(
               color: const Color(0xFFFEF3C7),
               borderRadius: BorderRadius.circular(8),
               border: Border.all(color: const Color(0xFFFDE68A)),
             ),
-            child: Row(
+            child: const Row(
               children: [
-                const Icon(Icons.info_outline_rounded, size: 18, color: Color(0xFFB45309)),
-                const SizedBox(width: 10),
-                const Expanded(
+                Icon(Icons.info_outline_rounded, size: 17, color: Color(0xFFB45309)),
+                SizedBox(width: 8),
+                Expanded(
                   child: Text(
-                    'Regulatory Notice: IEC Readiness is a preparation checklist, not an official ethics approval or institutional grant. The final dossier must be formally submitted to your local Ethics Committee.',
-                    style: TextStyle(fontSize: 11.5, color: Color(0xFF92400E), height: 1.4),
+                    'Prep checklist only — submit final dossier to your local Ethics Committee.',
+                    style: TextStyle(fontSize: 11.5, color: Color(0xFF92400E)),
                   ),
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 14),
 
           // Readiness Meter
           Card(
@@ -119,9 +83,9 @@ class Stage7IecView extends ConsumerWidget {
           ),
           const SizedBox(height: 16),
 
-          // Checklist items
+              // Checklist items
           const Text(
-            'Mandatory Ethical & Compliance Checklist',
+            'Ethics Checklist',
             style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 8),
@@ -215,7 +179,7 @@ class Stage7IecView extends ConsumerWidget {
                 notifier.advanceStage(project.id, ProjectStage.manuscript);
               },
               icon: const Icon(Icons.arrow_forward_rounded, size: 18),
-              label: const Text('Compile Manuscript Package (Stage 08)'),
+              label: const Text('Next: Manuscript'),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppTheme.primaryNavy,
                 padding: const EdgeInsets.symmetric(vertical: 14),

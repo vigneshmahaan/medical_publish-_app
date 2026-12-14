@@ -235,11 +235,11 @@ function switchTab(tabId) {
 
   // Update Header Title
   const titles = {
-    dashboard: ['Executive Governance Overview', 'Supervisory oversight of clinical research protocols, mentor accreditations, and ethics compliance.'],
-    specialists: ['Accreditation & Investigator Registry', 'Comprehensive directory of accredited doctors, specialists, and registered clinical researchers.'],
-    protocols: ['Institutional Clinical Protocol Registry', 'Full clinical visibility of ongoing research studies, team mentors, and pending specialist matchings.'],
-    security: ['Automated PHI / PII Privacy Sentinel', 'Zero-trust verification engine preventing identifiable clinical records from entering research drafts.'],
-    audit: ['Institutional Audit & Compliance Trail', 'Immutable cryptographic log of stage gates, endorsements, and document generation.'],
+    dashboard: ['Overview', 'Live protocols, doctors, and ethics compliance.'],
+    specialists: ['Doctors & Researchers', 'Registered clinical faculty and investigators.'],
+    protocols: ['Protocols', 'Active studies, mentors, and stage progress.'],
+    security: ['PHI Sentinel', 'De-identification rules and compliance checks.'],
+    audit: ['Audit Log', 'Stage changes, approvals, and sign-off events.'],
   };
 
   const [title, sub] = titles[tabId] || titles.dashboard;
@@ -493,7 +493,7 @@ function renderProtocols(filter = '') {
         </td>
         <td>
           <button class="btn btn-secondary" style="padding: 5px 12px; font-size: 11.5px; border-color: rgba(6, 182, 212, 0.4); color: var(--accent-cyan);" onclick="openProtocolModal('${p.id}')">
-            Inspect Dossier →
+            Details →
           </button>
         </td>
       </tr>

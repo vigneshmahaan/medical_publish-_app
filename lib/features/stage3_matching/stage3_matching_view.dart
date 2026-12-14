@@ -116,12 +116,12 @@ class _Stage3MatchingViewState extends ConsumerState<Stage3MatchingView> {
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
                           content: Text('Collaboration Request sent to ${specialist.name}!'),
-                          behavior: SnackBarBehavior.floating,
+                          behavior: SnackBarBehavior.fixed,
                         ),
                       );
                     },
                     icon: const Icon(Icons.send_rounded, size: 18),
-                    label: const Text('Send Collaboration Request'),
+                    label: const Text('Send Invite'),
                     style: ElevatedButton.styleFrom(backgroundColor: AppTheme.primaryNavy),
                   ),
                 ),
@@ -152,49 +152,6 @@ class _Stage3MatchingViewState extends ConsumerState<Stage3MatchingView> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Header Card
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(14),
-                  child: Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: AppTheme.doctorColor.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Icon(
-                          isSpecialist ? Icons.how_to_reg_rounded : Icons.people_alt_rounded,
-                          color: AppTheme.doctorColor,
-                          size: 22,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              isSpecialist
-                                  ? 'Stage 03: Specialist Mentorship & Co-Authorship Gateway'
-                                  : 'Stage 03: Specialist & Mentor Matching',
-                              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
-                            ),
-                            Text(
-                              isSpecialist
-                                  ? 'Evaluate research protocol feasibility and join the study process as Clinical Guide & Co-Author.'
-                                  : 'Connect with verified clinical specialists. Connected doctors collaborate with you in Stage 04 Joint Discussion.',
-                              style: const TextStyle(fontSize: 11.5, color: AppTheme.textSecondary),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
 
               // -------------------------------------------------------------
               // DOCTOR / SPECIALIST VIEW: Only show "Join the Process"
@@ -247,7 +204,7 @@ class _Stage3MatchingViewState extends ConsumerState<Stage3MatchingView> {
                                   );
                             },
                             icon: const Icon(Icons.chat_bubble_outline_rounded, size: 18),
-                            label: const Text('Open Joint Discussion & Chat (Stage 04)'),
+                            label: const Text('Open Joint Discussion'),
                             style: ElevatedButton.styleFrom(
                               backgroundColor: AppTheme.doctorColor,
                               padding: const EdgeInsets.symmetric(vertical: 12),
@@ -560,29 +517,6 @@ class _Stage3MatchingViewState extends ConsumerState<Stage3MatchingView> {
                             const SizedBox(height: 20),
                           ],
 
-                          // Explanatory Guidance Banner
-                          Container(
-                            padding: const EdgeInsets.all(12),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFEFF6FF),
-                              borderRadius: BorderRadius.circular(8),
-                              border: Border.all(color: const Color(0xFFBFDBFE)),
-                            ),
-                            child: const Row(
-                              children: [
-                                Icon(Icons.info_outline_rounded, size: 18, color: AppTheme.researcherColor),
-                                SizedBox(width: 8),
-                                Expanded(
-                                  child: Text(
-                                    'Accepting assigns you as active Specialist Mentor & Co-Author, immediately unlocking Stage 04: Joint Discussion, chat collaboration, and protocol co-creation.',
-                                    style: TextStyle(fontSize: 11.5, color: Color(0xFF1E3A8A), height: 1.3),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: 20),
-
                           // Primary "Join the Process" CTA Button
                           SizedBox(
                             width: double.infinity,
@@ -591,15 +525,15 @@ class _Stage3MatchingViewState extends ConsumerState<Stage3MatchingView> {
                                 ref.read(appStateProvider.notifier).joinProcessAsSpecialist(project.id);
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   SnackBar(
-                                    content: Text('You have successfully accepted & joined "${project.title}" as Specialist Mentor!'),
+                                    content: Text('Joined "${project.title}" as Mentor.'),
                                     backgroundColor: const Color(0xFF0F766E),
-                                    behavior: SnackBarBehavior.floating,
+                                    behavior: SnackBarBehavior.fixed,
                                   ),
                                 );
                               },
                               icon: const Icon(Icons.handshake_rounded, size: 20),
                               label: const Text(
-                                'Accept Mentorship & Join Study Process',
+                                'Accept & Join',
                                 style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w800),
                               ),
                               style: ElevatedButton.styleFrom(
@@ -684,7 +618,7 @@ class _Stage3MatchingViewState extends ConsumerState<Stage3MatchingView> {
                                   );
                             },
                             icon: const Icon(Icons.forum_rounded, size: 18),
-                            label: const Text('Proceed to Stage 04: Joint Discussion & Chat'),
+                            label: const Text('Open Joint Discussion'),
                             style: ElevatedButton.styleFrom(
                               backgroundColor: AppTheme.primaryNavy,
                               padding: const EdgeInsets.symmetric(vertical: 12),

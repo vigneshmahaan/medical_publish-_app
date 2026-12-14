@@ -34,28 +34,28 @@
       </div>
 
       <nav class="nav-menu">
-        <span class="nav-section-label">GOVERNANCE MODULES</span>
+        <span class="nav-section-label">GOVERNANCE</span>
         <button class="nav-item active" data-tab="dashboard">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9"></rect><rect x="14" y="3" width="7" height="5"></rect><rect x="14" y="12" width="7" height="9"></rect><rect x="3" y="16" width="7" height="5"></rect></svg>
-          Executive Overview
+          Overview
         </button>
         <button class="nav-item" data-tab="specialists">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><polyline points="16 11 18 13 22 9"></polyline></svg>
-          Specialist Vetting & Badges
+          Doctors &amp; Researchers
           <span class="nav-badge" id="pendingSpecialistBadge">1</span>
         </button>
         <button class="nav-item" data-tab="protocols">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
-          Protocol & Ethics Oversight
+          Protocols
         </button>
         <button class="nav-item" data-tab="security">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
-          Privacy & PHI Sentinel
+          PHI Sentinel
           <span class="nav-badge-green">100%</span>
         </button>
         <button class="nav-item" data-tab="audit">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-          Traceability & Audit Logs
+          Audit Log
         </button>
 
         <span class="nav-section-label" style="margin-top: 24px;">INSTITUTION</span>
@@ -82,17 +82,17 @@
       <!-- Top Action Bar -->
       <header class="top-bar">
         <div class="top-bar-title">
-          <h1 id="viewTitle">Executive Governance Overview</h1>
-          <p id="viewSubtitle">Supervisory oversight of clinical research protocols, mentor accreditations, and ethics compliance.</p>
+          <h1 id="viewTitle">Overview</h1>
+          <p id="viewSubtitle">Live protocols, doctors, and ethics compliance.</p>
         </div>
         <div class="top-bar-actions">
           <button class="btn btn-secondary" id="refreshDataBtn">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
-            Live Sync
+            Sync
           </button>
           <button class="btn btn-primary" id="exportAuditReportBtn">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-            Export Compliance Dossier
+            Export Dossier
           </button>
         </div>
       </header>
@@ -104,8 +104,8 @@
           <div style="display: flex; align-items: center; gap: 12px;">
             <span class="pulsing-dot" style="background: var(--accent-cyan); width: 10px; height: 10px; border-radius: 50%; box-shadow: 0 0 10px var(--accent-cyan); display: inline-block;"></span>
             <div>
-              <div style="font-size: 11px; font-weight: 800; color: var(--accent-cyan); letter-spacing: 0.8px;">● LIVE REAL-TIME APPLICATION EVENT FEED</div>
-              <div id="liveActionText" style="font-size: 13px; color: #fff; font-weight: 600; margin-top: 2px;">Synchronized with ClinResearch Mobile App &amp; Desktop Engine</div>
+              <div style="font-size: 11px; font-weight: 800; color: var(--accent-cyan); letter-spacing: 0.8px;">● LIVE FEED</div>
+              <div id="liveActionText" style="font-size: 13px; color: #fff; font-weight: 600; margin-top: 2px;">Connected to ClinResearch</div>
             </div>
           </div>
           <div style="display: flex; align-items: center; gap: 8px;">
@@ -175,10 +175,9 @@
         <div class="card pipeline-card">
           <div class="card-header">
             <div>
-              <h3>Institutional 8-Stage Research Pipeline Distribution</h3>
-              <p>Real-time census of where clinical resident and fellow studies currently stand.</p>
+              <h3>8-Stage Pipeline</h3>
             </div>
-            <span class="status-chip active">Live Telemetry</span>
+            <span class="status-chip active">Live</span>
           </div>
           <div class="pipeline-flow" id="pipelineDistribution">
             <!-- Dynamically populated via JS -->
@@ -190,15 +189,15 @@
           <!-- Pending Specialist Approvals -->
           <div class="card">
             <div class="card-header">
-              <h3>Doctor Credentialing & Vetting Queue</h3>
+              <h3>Doctor Vetting</h3>
               <button class="btn-text" onclick="switchTab('specialists')">View All →</button>
             </div>
             <div class="table-container">
               <table class="data-table">
                 <thead>
                   <tr>
-                    <th>Doctor / Specialist</th>
-                    <th>Medical Council / License</th>
+                    <th>Doctor</th>
+                    <th>License / Email</th>
                     <th>Specialty</th>
                     <th>Status</th>
                     <th>Action</th>
@@ -214,8 +213,8 @@
           <!-- Live Compliance Feed -->
           <div class="card">
             <div class="card-header">
-              <h3>Institutional Audit & Compliance Stream</h3>
-              <button class="btn-text" onclick="switchTab('audit')">Full Audit Trail →</button>
+              <h3>Recent Audit Events</h3>
+              <button class="btn-text" onclick="switchTab('audit')">All →</button>
             </div>
             <div class="audit-feed" id="quickAuditFeed">
               <!-- Populated via JS -->
@@ -229,23 +228,22 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <h3>Accredited Doctors &amp; Specialist Guides Directory</h3>
-              <p>Verify doctor medical licenses, clinical specialties, and Institutional Ethics Committee eligibility.</p>
+              <h3>Doctors</h3>
             </div>
             <div class="search-box">
-              <input type="text" id="specialistSearchInput" placeholder="Filter doctors by name, license, or specialty...">
+              <input type="text" id="specialistSearchInput" placeholder="Search doctors...">
             </div>
           </div>
           <div class="table-container">
             <table class="data-table">
               <thead>
                 <tr>
-                  <th>Doctor / Specialist</th>
-                  <th>Department &amp; Hospital</th>
-                  <th>License / Institutional Email</th>
-                  <th>Clinical Focus Area</th>
-                  <th>Accreditation Status</th>
-                  <th>Governance Action</th>
+                  <th>Doctor</th>
+                  <th>Hospital</th>
+                  <th>Email</th>
+                  <th>Focus</th>
+                  <th>Status</th>
+                  <th>Action</th>
                 </tr>
               </thead>
               <tbody id="fullSpecialistTable">
@@ -259,23 +257,22 @@
         <div class="card" style="margin-top: 24px;">
           <div class="card-header">
             <div>
-              <h3>Verified Clinical Researchers &amp; Fellows Registry</h3>
-              <p>Registered resident investigators, fellows, and principal investigators conducting clinical protocols.</p>
+              <h3>Researchers</h3>
             </div>
             <div class="search-box">
-              <input type="text" id="researcherSearchInput" placeholder="Filter researchers by name, department, or area...">
+              <input type="text" id="researcherSearchInput" placeholder="Search researchers...">
             </div>
           </div>
           <div class="table-container">
             <table class="data-table">
               <thead>
                 <tr>
-                  <th>Researcher / Investigator</th>
-                  <th>Department &amp; Medical Center</th>
-                  <th>Institutional Email</th>
-                  <th>Research Keywords / Specialty</th>
-                  <th>Active Protocols</th>
-                  <th>Verification</th>
+                  <th>Researcher</th>
+                  <th>Hospital</th>
+                  <th>Email</th>
+                  <th>Focus</th>
+                  <th>Studies</th>
+                  <th>Status</th>
                 </tr>
               </thead>
               <tbody id="fullResearcherTable">
@@ -291,24 +288,23 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <h3>Institutional Clinical Protocol Registry</h3>
-              <p>Real-time oversight of research stages, lead investigators, team mentors, and pending specialist matchings.</p>
+              <h3>Protocols</h3>
             </div>
             <div class="search-box">
-              <input type="text" id="protocolSearchInput" placeholder="Search by study title, PI, mentor, or clinical area...">
+              <input type="text" id="protocolSearchInput" placeholder="Search studies, PI, or mentor...">
             </div>
           </div>
           <div class="table-container">
             <table class="data-table">
               <thead>
                 <tr>
-                  <th>Protocol Title &amp; Domain</th>
-                  <th>Principal Investigator (Lead)</th>
-                  <th>Doctor / Specialist Mentor</th>
-                  <th>Pipeline Stage</th>
-                  <th>Cohort Target</th>
-                  <th>Ethics Readiness</th>
-                  <th>Full Study Dossier</th>
+                  <th>Study</th>
+                  <th>PI</th>
+                  <th>Mentor</th>
+                  <th>Stage</th>
+                  <th>N</th>
+                  <th>IEC</th>
+                  <th>Dossier</th>
                 </tr>
               </thead>
               <tbody id="protocolRegistryTable">
@@ -385,21 +381,20 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <h3>Institutional Immutable Audit Trail</h3>
-              <p>Cryptographically verifiable event log of all stage advancements, reviewer sign-offs, and data exports.</p>
+              <h3>Audit Log</h3>
             </div>
-            <button class="btn btn-secondary" onclick="exportAuditJson()">Export Audit JSON</button>
+            <button class="btn btn-secondary" onclick="exportAuditJson()">Export JSON</button>
           </div>
           <div class="table-container">
             <table class="data-table">
               <thead>
                 <tr>
-                  <th>Event ID</th>
-                  <th>Timestamp</th>
-                  <th>Milestone / Activity</th>
-                  <th>Description</th>
-                  <th>Operator</th>
-                  <th>Severity</th>
+                  <th>ID</th>
+                  <th>Time</th>
+                  <th>Event</th>
+                  <th>Details</th>
+                  <th>User</th>
+                  <th>Level</th>
                 </tr>
               </thead>
               <tbody id="fullAuditLogTable">

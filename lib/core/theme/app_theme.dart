@@ -87,6 +87,9 @@ class AppTheme {
           fontWeight: FontWeight.w700,
         ),
       ),
+      snackBarTheme: const SnackBarThemeData(
+        behavior: SnackBarBehavior.fixed,
+      ),
       cardTheme: CardThemeData(
         color: cardSurface,
         elevation: 0,

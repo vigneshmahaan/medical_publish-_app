@@ -26,8 +26,47 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   void _openProject(String projectId) {
     ref.read(appStateProvider.notifier).setActiveProject(projectId);
     Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (context) => const ProjectWorkspaceScreen(),
+      MaterialPageRoute(builder: (context) => const ProjectWorkspaceScreen()),
+    );
+  }
+
+  InputDecoration _newStudyFieldDecoration({
+    required String hint,
+    required IconData icon,
+    String? errorText,
+  }) {
+    const borderColor = Color(0xFFE2E8F0);
+    const focusColor = Color(0xFF4F46E5);
+    return InputDecoration(
+      hintText: hint,
+      hintStyle: GoogleFonts.inter(
+        fontSize: 13,
+        color: const Color(0xFF94A3B8),
+      ),
+      errorText: errorText,
+      prefixIcon: Icon(icon, size: 18, color: const Color(0xFF64748B)),
+      filled: true,
+      fillColor: const Color(0xFFF8FAFC),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: borderColor),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: borderColor),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: focusColor, width: 1.4),
+      ),
+      errorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: AppTheme.errorRed),
+      ),
+      focusedErrorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: AppTheme.errorRed, width: 1.4),
       ),
     );
   }
@@ -36,98 +75,390 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final titleController = TextEditingController();
     final areaController = TextEditingController();
     final observationController = TextEditingController();
+    const quickSpecialties = [
+      'Cardiology',
+      'Pulmonology',
+      'Neurology',
+      'Oncology',
+      'Endocrinology',
+      'General Medicine',
+    ];
+    String? titleError;
 
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-      ),
-      builder: (context) {
-        return Padding(
-          padding: EdgeInsets.only(
-            left: 20,
-            right: 20,
-            top: 20,
-            bottom: MediaQuery.of(context).viewInsets.bottom + 24,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: AppTheme.accentCyan.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: const Icon(Icons.add_chart_rounded, color: AppTheme.accentCyan, size: 22),
-                  ),
-                  const SizedBox(width: 12),
-                  const Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('Initiate New Research Study', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
-                        Text('Start Stage 01 with your clinical observation.', style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
-                      ],
-                    ),
+      backgroundColor: Colors.transparent,
+      builder: (sheetCtx) {
+        return StatefulBuilder(
+          builder: (context, setSheetState) {
+            final selectedArea = areaController.text.trim();
+            return Container(
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+                boxShadow: [
+                  BoxShadow(
+                    color: Color(0x220F172A),
+                    blurRadius: 28,
+                    offset: Offset(0, -6),
                   ),
                 ],
               ),
-              const SizedBox(height: 16),
-              const Text('Working Research Title', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
-              const SizedBox(height: 4),
-              TextField(
-                controller: titleController,
-                decoration: const InputDecoration(hintText: 'e.g. High-Sensitivity Troponin in Acute Pulmonary Embolism'),
-              ),
-              const SizedBox(height: 12),
-              const Text('Clinical Discipline / Specialty', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
-              const SizedBox(height: 4),
-              TextField(
-                controller: areaController,
-                decoration: const InputDecoration(hintText: 'e.g. Emergency Medicine, Pulmonology, Intensive Care'),
-              ),
-              const SizedBox(height: 12),
-              const Text('Observed Clinical Puzzle / Hypothesis', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
-              const SizedBox(height: 4),
-              TextField(
-                controller: observationController,
-                maxLines: 3,
-                decoration: const InputDecoration(hintText: 'Describe patient demographics, setting, and what you noticed...'),
-              ),
-              const SizedBox(height: 20),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton.icon(
-                  onPressed: () {
-                    final title = titleController.text.trim();
-                    if (title.isEmpty) return;
-                    final area = areaController.text.trim().isNotEmpty ? areaController.text.trim() : 'General Medicine';
-                    final obs = observationController.text.trim();
+              child: SafeArea(
+                top: false,
+                child: SingleChildScrollView(
+                  padding: EdgeInsets.only(
+                    left: 20,
+                    right: 20,
+                    top: 12,
+                    bottom: MediaQuery.of(context).viewInsets.bottom + 24,
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Drag handle
+                      Center(
+                        child: Container(
+                          width: 40,
+                          height: 4,
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFE2E8F0),
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
 
-                    final newId = ref.read(appStateProvider.notifier).createNewProject(
-                          title: title,
-                          clinicalArea: area,
-                          observationText: obs,
-                        );
+                      // Header Row
+                      Row(
+                        children: [
+                          Container(
+                            width: 44,
+                            height: 44,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(13),
+                              gradient: const LinearGradient(
+                                colors: [
+                                  Color(0xFF0F172A),
+                                  Color(0xFF4F46E5),
+                                  Color(0xFF0D9488),
+                                ],
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: const Color(
+                                    0xFF4F46E5,
+                                  ).withValues(alpha: 0.24),
+                                  blurRadius: 10,
+                                  offset: const Offset(0, 4),
+                                ),
+                              ],
+                            ),
+                            child: const Icon(
+                              Icons.science_rounded,
+                              color: Colors.white,
+                              size: 22,
+                            ),
+                          ),
+                          const SizedBox(width: 13),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'STAGE 01 · IDEA FRAMING',
+                                  style: GoogleFonts.inter(
+                                    fontSize: 9.5,
+                                    fontWeight: FontWeight.w800,
+                                    color: const Color(0xFF4F46E5),
+                                    letterSpacing: 1.2,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  'New Clinical Study',
+                                  style: GoogleFonts.plusJakartaSans(
+                                    fontSize: 18.5,
+                                    fontWeight: FontWeight.w800,
+                                    color: AppTheme.primaryNavy,
+                                    letterSpacing: -0.3,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Material(
+                            color: const Color(0xFFF1F5F9),
+                            shape: const CircleBorder(),
+                            child: InkWell(
+                              customBorder: const CircleBorder(),
+                              onTap: () => Navigator.pop(sheetCtx),
+                              child: const SizedBox(
+                                width: 34,
+                                height: 34,
+                                child: Icon(
+                                  Icons.close_rounded,
+                                  size: 18,
+                                  color: AppTheme.textSecondary,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+                      const Divider(height: 1, color: Color(0xFFF1F5F9)),
+                      const SizedBox(height: 16),
 
-                    Navigator.pop(context);
-                    _openProject(newId);
-                  },
-                  icon: const Icon(Icons.arrow_forward_rounded, size: 18),
-                  label: const Text('Launch Stage 01: Idea Clarification'),
-                  style: ElevatedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(vertical: 14),
+                      // Study Title
+                      Text(
+                        'Study Title',
+                        style: GoogleFonts.inter(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: AppTheme.primaryNavy,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      TextField(
+                        controller: titleController,
+                        onChanged: (_) {
+                          if (titleError != null) {
+                            setSheetState(() => titleError = null);
+                          }
+                        },
+                        style: GoogleFonts.inter(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w500,
+                          color: AppTheme.primaryNavy,
+                        ),
+                        decoration: _newStudyFieldDecoration(
+                          hint: 'e.g. Troponin in Acute Pulmonary Embolism',
+                          icon: Icons.edit_note_rounded,
+                          errorText: titleError,
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+
+                      // Specialty + Quick Suggestions
+                      Text(
+                        'Clinical Specialty',
+                        style: GoogleFonts.inter(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: AppTheme.primaryNavy,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      TextField(
+                        controller: areaController,
+                        onChanged: (_) => setSheetState(() {}),
+                        style: GoogleFonts.inter(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w500,
+                          color: AppTheme.primaryNavy,
+                        ),
+                        decoration: _newStudyFieldDecoration(
+                          hint: 'Type or pick a department below',
+                          icon: Icons.local_hospital_outlined,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      SizedBox(
+                        height: 30,
+                        child: ListView.separated(
+                          scrollDirection: Axis.horizontal,
+                          itemCount: quickSpecialties.length,
+                          separatorBuilder: (_, _) => const SizedBox(width: 6),
+                          itemBuilder: (_, idx) {
+                            final spec = quickSpecialties[idx];
+                            final isSelected =
+                                selectedArea.toLowerCase() ==
+                                spec.toLowerCase();
+                            return GestureDetector(
+                              onTap: () {
+                                setSheetState(() {
+                                  areaController.text = spec;
+                                });
+                              },
+                              child: AnimatedContainer(
+                                duration: const Duration(milliseconds: 160),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 11,
+                                  vertical: 5,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: isSelected
+                                      ? const Color(
+                                          0xFF4F46E5,
+                                        ).withValues(alpha: 0.10)
+                                      : const Color(0xFFF8FAFC),
+                                  borderRadius: BorderRadius.circular(10),
+                                  border: Border.all(
+                                    color: isSelected
+                                        ? const Color(0xFF4F46E5)
+                                        : const Color(0xFFE2E8F0),
+                                  ),
+                                ),
+                                child: Text(
+                                  spec,
+                                  style: GoogleFonts.inter(
+                                    fontSize: 11,
+                                    fontWeight: isSelected
+                                        ? FontWeight.w700
+                                        : FontWeight.w500,
+                                    color: isSelected
+                                        ? const Color(0xFF4F46E5)
+                                        : AppTheme.textSecondary,
+                                  ),
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+
+                      // Clinical Observation
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            'Clinical Observation',
+                            style: GoogleFonts.inter(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              color: AppTheme.primaryNavy,
+                            ),
+                          ),
+                          Text(
+                            'Optional',
+                            style: GoogleFonts.inter(
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w500,
+                              color: const Color(0xFF94A3B8),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      TextField(
+                        controller: observationController,
+                        maxLines: 3,
+                        style: GoogleFonts.inter(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w500,
+                          color: AppTheme.primaryNavy,
+                        ),
+                        decoration: _newStudyFieldDecoration(
+                          hint:
+                              'Patient cohort, care setting, and key clinical pattern observed...',
+                          icon: Icons.notes_rounded,
+                        ),
+                      ),
+                      const SizedBox(height: 22),
+
+                      // Glossy Obsidian CTA
+                      Material(
+                        color: Colors.transparent,
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(16),
+                          onTap: () {
+                            final title = titleController.text.trim();
+                            if (title.isEmpty) {
+                              setSheetState(() {
+                                titleError = 'Enter a study title to continue.';
+                              });
+                              return;
+                            }
+                            final area = areaController.text.trim().isNotEmpty
+                                ? areaController.text.trim()
+                                : 'General Medicine';
+                            final obs = observationController.text.trim();
+
+                            final newId = ref
+                                .read(appStateProvider.notifier)
+                                .createNewProject(
+                                  title: title,
+                                  clinicalArea: area,
+                                  observationText: obs,
+                                );
+
+                            Navigator.pop(sheetCtx);
+                            _openProject(newId);
+                          },
+                          child: Ink(
+                            height: 52,
+                            width: double.infinity,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(16),
+                              gradient: const LinearGradient(
+                                colors: [Color(0xFF1E293B), Color(0xFF090D16)],
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                              ),
+                              border: Border.all(
+                                color: Colors.white.withValues(alpha: 0.14),
+                                width: 1,
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: const Color(
+                                    0xFF0F172A,
+                                  ).withValues(alpha: 0.22),
+                                  blurRadius: 14,
+                                  offset: const Offset(0, 6),
+                                ),
+                              ],
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 18,
+                              ),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Text(
+                                    'Start Study',
+                                    style: GoogleFonts.plusJakartaSans(
+                                      color: Colors.white,
+                                      fontSize: 14.5,
+                                      fontWeight: FontWeight.w700,
+                                      letterSpacing: 0.1,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 10),
+                                  Container(
+                                    width: 24,
+                                    height: 24,
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      color: Colors.white.withValues(
+                                        alpha: 0.14,
+                                      ),
+                                    ),
+                                    child: const Icon(
+                                      Icons.arrow_forward_rounded,
+                                      size: 14,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
-            ],
-          ),
+            );
+          },
         );
       },
     );
@@ -169,21 +500,36 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
                   // Header Bar
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 18,
+                      vertical: 8,
+                    ),
                     child: Row(
                       children: [
                         Flexible(
                           child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 4,
+                            ),
                             decoration: BoxDecoration(
-                              color: isAssigned ? AppTheme.primaryNavy : AppTheme.doctorColor,
+                              color: isAssigned
+                                  ? AppTheme.primaryNavy
+                                  : AppTheme.doctorColor,
                               borderRadius: BorderRadius.circular(6),
                             ),
                             child: Text(
                               isAssigned
-                                  ? (isMyCollab ? 'YOUR CO-AUTHORED STUDY' : 'MENTORED STUDY')
+                                  ? (isMyCollab
+                                        ? 'YOUR CO-AUTHORED STUDY'
+                                        : 'MENTORED STUDY')
                                   : 'STUDY LAUNCH PROPOSAL',
-                              style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: Colors.white, letterSpacing: 0.5),
+                              style: const TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w800,
+                                color: Colors.white,
+                                letterSpacing: 0.5,
+                              ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -192,15 +538,24 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         const SizedBox(width: 8),
                         Flexible(
                           child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 4,
+                            ),
                             decoration: BoxDecoration(
                               color: AppTheme.bgSurface,
                               borderRadius: BorderRadius.circular(6),
                               border: Border.all(color: AppTheme.borderSubtle),
                             ),
                             child: Text(
-                              p.clinicalArea.isNotEmpty ? p.clinicalArea : 'Cardiology',
-                              style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: AppTheme.primaryNavy),
+                              p.clinicalArea.isNotEmpty
+                                  ? p.clinicalArea
+                                  : 'Cardiology',
+                              style: const TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w700,
+                                color: AppTheme.primaryNavy,
+                              ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -246,12 +601,23 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             children: [
                               CircleAvatar(
                                 radius: 20,
-                                backgroundColor: AppTheme.primaryNavy.withValues(alpha: 0.1),
+                                backgroundColor: AppTheme.primaryNavy
+                                    .withValues(alpha: 0.1),
                                 child: Text(
                                   p.ownerName.isNotEmpty
-                                      ? p.ownerName.split(' ').where((s) => s.isNotEmpty).take(2).map((s) => s[0]).join().toUpperCase()
+                                      ? p.ownerName
+                                            .split(' ')
+                                            .where((s) => s.isNotEmpty)
+                                            .take(2)
+                                            .map((s) => s[0])
+                                            .join()
+                                            .toUpperCase()
                                       : 'PI',
-                                  style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: AppTheme.primaryNavy),
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 13,
+                                    color: AppTheme.primaryNavy,
+                                  ),
                                 ),
                               ),
                               const SizedBox(width: 12),
@@ -261,12 +627,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                   children: [
                                     Text(
                                       'Principal Investigator: ${p.ownerName}',
-                                      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppTheme.primaryNavy),
+                                      style: const TextStyle(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w700,
+                                        color: AppTheme.primaryNavy,
+                                      ),
                                     ),
                                     const SizedBox(height: 2),
                                     const Text(
                                       'Lead Clinical Fellow / Researcher • Department of Medicine',
-                                      style: TextStyle(fontSize: 11, color: AppTheme.textSecondary),
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        color: AppTheme.textSecondary,
+                                      ),
                                     ),
                                   ],
                                 ),
@@ -279,9 +652,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         // Section 1: Clinical Observation & Background Puzzle
                         const Row(
                           children: [
-                            Icon(Icons.lightbulb_outline_rounded, size: 16, color: AppTheme.accentTeal),
+                            Icon(
+                              Icons.lightbulb_outline_rounded,
+                              size: 16,
+                              color: AppTheme.accentTeal,
+                            ),
                             SizedBox(width: 6),
-                            Text('Clinical Observation & Background Puzzle', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+                            Text(
+                              'Clinical Observation & Background Puzzle',
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
                           ],
                         ),
                         const SizedBox(height: 6),
@@ -297,7 +680,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             p.observationText.isNotEmpty
                                 ? p.observationText
                                 : 'No specific observation text provided. Study is in initial protocol design.',
-                            style: const TextStyle(fontSize: 12.5, color: AppTheme.textPrimary, height: 1.4),
+                            style: const TextStyle(
+                              fontSize: 12.5,
+                              color: AppTheme.textPrimary,
+                              height: 1.4,
+                            ),
                           ),
                         ),
                         const SizedBox(height: 16),
@@ -305,26 +692,42 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         // Section 2: AI Clarified Question & Evidence Score
                         Row(
                           children: [
-                            const Icon(Icons.auto_awesome_rounded, size: 16, color: AppTheme.doctorColor),
+                            const Icon(
+                              Icons.auto_awesome_rounded,
+                              size: 16,
+                              color: AppTheme.doctorColor,
+                            ),
                             const SizedBox(width: 6),
                             const Expanded(
                               child: Text(
                                 'AI-Clarified Research Question',
-                                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                ),
                                 overflow: TextOverflow.ellipsis,
                               ),
                             ),
                             const SizedBox(width: 8),
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 3,
+                              ),
                               decoration: BoxDecoration(
                                 color: const Color(0xFFECFDF5),
                                 borderRadius: BorderRadius.circular(6),
-                                border: Border.all(color: const Color(0xFF6EE7B7)),
+                                border: Border.all(
+                                  color: const Color(0xFF6EE7B7),
+                                ),
                               ),
                               child: Text(
                                 '${p.clarityScore.toInt()}% Clarity Rating',
-                                style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: AppTheme.doctorColor),
+                                style: const TextStyle(
+                                  fontSize: 10.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppTheme.doctorColor,
+                                ),
                               ),
                             ),
                           ],
@@ -334,13 +737,22 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           width: double.infinity,
                           padding: const EdgeInsets.all(12),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFECFDF5).withValues(alpha: 0.6),
+                            color: const Color(
+                              0xFFECFDF5,
+                            ).withValues(alpha: 0.6),
                             borderRadius: BorderRadius.circular(8),
                             border: Border.all(color: const Color(0xFF6EE7B7)),
                           ),
                           child: Text(
-                            p.aiClarifiedQuestion.isNotEmpty ? p.aiClarifiedQuestion : p.title,
-                            style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: AppTheme.primaryNavy, height: 1.4),
+                            p.aiClarifiedQuestion.isNotEmpty
+                                ? p.aiClarifiedQuestion
+                                : p.title,
+                            style: const TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w600,
+                              color: AppTheme.primaryNavy,
+                              height: 1.4,
+                            ),
                           ),
                         ),
                         const SizedBox(height: 18),
@@ -348,28 +760,44 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         // Section 3: Comprehensive 6-Pillar PICO Clinical Framework
                         Row(
                           children: [
-                            const Icon(Icons.view_module_rounded, size: 16, color: AppTheme.primaryNavy),
+                            const Icon(
+                              Icons.view_module_rounded,
+                              size: 16,
+                              color: AppTheme.primaryNavy,
+                            ),
                             const SizedBox(width: 6),
                             const Expanded(
                               child: Text(
                                 'PICO Clinical Framework Parameters',
-                                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                ),
                                 overflow: TextOverflow.ellipsis,
                               ),
                             ),
                             const SizedBox(width: 8),
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 2,
+                              ),
                               decoration: BoxDecoration(
-                                color: p.pico.isConfirmed ? const Color(0xFFECFDF5) : const Color(0xFFEFF6FF),
+                                color: p.pico.isConfirmed
+                                    ? const Color(0xFFECFDF5)
+                                    : const Color(0xFFEFF6FF),
                                 borderRadius: BorderRadius.circular(4),
                               ),
                               child: Text(
-                                p.pico.isConfirmed ? 'Structured & Validated' : 'Pre-Structured',
+                                p.pico.isConfirmed
+                                    ? 'Structured & Validated'
+                                    : 'Pre-Structured',
                                 style: TextStyle(
                                   fontSize: 10,
                                   fontWeight: FontWeight.w700,
-                                  color: p.pico.isConfirmed ? AppTheme.doctorColor : AppTheme.researcherColor,
+                                  color: p.pico.isConfirmed
+                                      ? AppTheme.doctorColor
+                                      : AppTheme.researcherColor,
                                 ),
                               ),
                             ),
@@ -442,9 +870,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         if (p.meshKeywords.isNotEmpty) ...[
                           const Row(
                             children: [
-                              Icon(Icons.tag_rounded, size: 15, color: AppTheme.textSecondary),
+                              Icon(
+                                Icons.tag_rounded,
+                                size: 15,
+                                color: AppTheme.textSecondary,
+                              ),
                               SizedBox(width: 5),
-                              Text('MeSH Medical Subject Headings', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+                              Text(
+                                'MeSH Medical Subject Headings',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
                             ],
                           ),
                           const SizedBox(height: 6),
@@ -453,15 +891,24 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             runSpacing: 6,
                             children: p.meshKeywords.map((kw) {
                               return Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 3,
+                                ),
                                 decoration: BoxDecoration(
                                   color: AppTheme.bgSurface,
                                   borderRadius: BorderRadius.circular(6),
-                                  border: Border.all(color: AppTheme.borderSubtle),
+                                  border: Border.all(
+                                    color: AppTheme.borderSubtle,
+                                  ),
                                 ),
                                 child: Text(
                                   kw,
-                                  style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppTheme.textPrimary),
+                                  style: const TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w600,
+                                    color: AppTheme.textPrimary,
+                                  ),
                                 ),
                               );
                             }).toList(),
@@ -479,12 +926,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           ),
                           child: const Row(
                             children: [
-                              Icon(Icons.verified_user_outlined, size: 18, color: AppTheme.researcherColor),
+                              Icon(
+                                Icons.verified_user_outlined,
+                                size: 18,
+                                color: AppTheme.researcherColor,
+                              ),
                               SizedBox(width: 8),
                               Expanded(
                                 child: Text(
-                                  'Accepting assigns you as active Specialist Mentor & Co-Author, immediately unlocking Stage 04: Joint Discussion, chat collaboration, and protocol co-creation.',
-                                  style: TextStyle(fontSize: 11.5, color: Color(0xFF1E3A8A), height: 1.3),
+                                  'Accepting unlocks Stage 04 Joint Discussion & co-author workspace.',
+                                  style: TextStyle(
+                                    fontSize: 11.5,
+                                    color: Color(0xFF1E3A8A),
+                                    height: 1.3,
+                                  ),
                                 ),
                               ),
                             ],
@@ -497,10 +952,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
                   // Bottom Action Bar
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 18,
+                      vertical: 14,
+                    ),
                     decoration: BoxDecoration(
                       color: Colors.white,
-                      border: Border(top: BorderSide(color: Colors.grey.shade200)),
+                      border: Border(
+                        top: BorderSide(color: Colors.grey.shade200),
+                      ),
                     ),
                     child: Row(
                       children: [
@@ -515,7 +975,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             ),
                             child: const FittedBox(
                               fit: BoxFit.scaleDown,
-                              child: Text('Open in Workspace', style: TextStyle(fontSize: 12)),
+                              child: Text(
+                                'Open Workspace',
+                                style: TextStyle(fontSize: 12),
+                              ),
                             ),
                           ),
                         ),
@@ -525,24 +988,36 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             flex: 2,
                             child: ElevatedButton.icon(
                               onPressed: () {
-                                ref.read(appStateProvider.notifier).acceptMentorship(p.id);
+                                ref
+                                    .read(appStateProvider.notifier)
+                                    .acceptMentorship(p.id);
                                 Navigator.pop(context);
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   SnackBar(
-                                    content: Text('Accepted mentorship for "${p.title}"!'),
-                                    behavior: SnackBarBehavior.floating,
+                                    content: Text(
+                                      'Accepted mentorship for "${p.title}"!',
+                                    ),
+                                    behavior: SnackBarBehavior.fixed,
                                   ),
                                 );
                                 _openProject(p.id);
                               },
-                              icon: const Icon(Icons.handshake_rounded, size: 16),
+                              icon: const Icon(
+                                Icons.handshake_rounded,
+                                size: 16,
+                              ),
                               label: const FittedBox(
                                 fit: BoxFit.scaleDown,
-                                child: Text('Accept Mentorship & Co-Author', style: TextStyle(fontSize: 12)),
+                                child: Text(
+                                  'Accept & Join',
+                                  style: TextStyle(fontSize: 12),
+                                ),
                               ),
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: AppTheme.doctorColor,
-                                padding: const EdgeInsets.symmetric(vertical: 12),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 12,
+                                ),
                               ),
                             ),
                           ),
@@ -633,45 +1108,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  Widget _buildPicoCompactRow(String label, String value, Color color) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-          width: 18,
-          height: 18,
-          margin: const EdgeInsets.only(top: 1),
-          decoration: BoxDecoration(
-            color: color.withValues(alpha: 0.15),
-            borderRadius: BorderRadius.circular(4),
-          ),
-          alignment: Alignment.center,
-          child: Text(
-            label[0],
-            style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: color),
-          ),
-        ),
-        const SizedBox(width: 6),
-        Expanded(
-          child: RichText(
-            text: TextSpan(
-              style: const TextStyle(fontSize: 11, color: AppTheme.textPrimary, height: 1.3),
-              children: [
-                TextSpan(
-                  text: '$label: ',
-                  style: TextStyle(fontWeight: FontWeight.w700, color: color, fontSize: 10.5),
-                ),
-                TextSpan(text: value),
-              ],
-            ),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ),
-      ],
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(appStateProvider);
@@ -681,20 +1117,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
     final unreadCount = role == UserRole.specialist
         ? state.projects.where((p) => p.assignedSpecialist == null).length
-        : state.projects.where((p) => p.specialistRequest?.status == RequestStatus.pending || p.assignedSpecialist != null).length;
+        : state.projects
+              .where(
+                (p) =>
+                    p.specialistRequest?.status == RequestStatus.pending ||
+                    p.assignedSpecialist != null,
+              )
+              .length;
 
     return Scaffold(
+      extendBody: true,
       backgroundColor: AppTheme.bgSurface,
-      body: Column(
-        children: [
-          // Global App Header Bar
-          const RoleHeaderBar(isInsideWorkspace: false),
-
-          Expanded(
-            child: _buildCurrentTabContent(_selectedTab, user, role, state, projects),
-          ),
-        ],
-      ),
+      body: _buildCurrentTabContent(_selectedTab, user, role, state, projects),
       bottomNavigationBar: InnovativeNavBar(
         currentIndex: _selectedTab,
         onTabSelected: (index) {
@@ -705,18 +1139,206 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         onNewStudyPressed: _showNewProjectDialog,
         unreadCount: unreadCount,
         role: role,
+        userInitials: user.avatarInitials,
       ),
-      floatingActionButton: _selectedTab == 0 && projects.isNotEmpty
-          ? FloatingActionButton.extended(
-              onPressed: _showNewProjectDialog,
-              backgroundColor: AppTheme.primaryNavy,
-              icon: const Icon(Icons.add, color: Colors.white),
-              label: Text(
-                'Start New Study',
-                style: GoogleFonts.inter(fontWeight: FontWeight.w700, color: Colors.white),
+    );
+  }
+
+  Widget _buildFlowingTopCanvas({
+    required UserProfile user,
+    required UserRole role,
+    required AppState state,
+    required Widget child,
+    double bottomPadding = 24,
+  }) {
+    final unreadCount = role == UserRole.specialist
+        ? state.projects.where((p) => p.assignedSpecialist == null).length
+        : state.projects
+              .where(
+                (p) =>
+                    p.specialistRequest?.status == RequestStatus.pending ||
+                    p.assignedSpecialist != null,
+              )
+              .length;
+    final roleColor = role == UserRole.specialist
+        ? AppTheme.doctorColor
+        : AppTheme.researcherColor;
+    final gradientColors = role == UserRole.specialist
+        ? const [Color(0xFF071917), Color(0xFF0C2E28), Color(0xFF065F46)]
+        : const [Color(0xFF091122), Color(0xFF132245), Color(0xFF1E3A8A)];
+
+    return Container(
+      width: double.infinity,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: gradientColors,
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(30)),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF0F172A).withValues(alpha: 0.16),
+            blurRadius: 20,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: Stack(
+        children: [
+          // Subtle ambient clinical glow accents
+          Positioned(
+            top: -50,
+            right: -35,
+            child: Container(
+              width: 190,
+              height: 190,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(
+                  colors: [
+                    (role == UserRole.specialist
+                            ? const Color(0xFF34D399)
+                            : const Color(0xFF60A5FA))
+                        .withValues(alpha: 0.16),
+                    Colors.transparent,
+                  ],
+                ),
               ),
-            )
-          : null,
+            ),
+          ),
+          Positioned(
+            bottom: -60,
+            left: -40,
+            child: Container(
+              width: 170,
+              height: 170,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(
+                  colors: [
+                    const Color(0xFF8B5CF6).withValues(alpha: 0.12),
+                    Colors.transparent,
+                  ],
+                ),
+              ),
+            ),
+          ),
+          SafeArea(
+            bottom: false,
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(18, 12, 18, bottomPadding),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Integrated top utility row — flows directly inside the hero canvas
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: RoleHeaderBar.buildBrandRow(
+                              darkSurface: true,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      // Mentors / Explore shortcut moved cleanly from navbar into top header
+                      Material(
+                        color: _selectedTab == 1
+                            ? Colors.white.withValues(alpha: 0.24)
+                            : Colors.white.withValues(alpha: 0.11),
+                        borderRadius: BorderRadius.circular(20),
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(20),
+                          onTap: () {
+                            setState(() {
+                              _selectedTab = _selectedTab == 1 ? 0 : 1;
+                            });
+                          },
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 7,
+                            ),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(20),
+                              border: Border.all(
+                                color: _selectedTab == 1
+                                    ? Colors.cyanAccent.withValues(alpha: 0.7)
+                                    : Colors.white.withValues(alpha: 0.2),
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  role == UserRole.specialist
+                                      ? Icons.explore_outlined
+                                      : Icons.diversity_3_rounded,
+                                  size: 15,
+                                  color: _selectedTab == 1
+                                      ? Colors.cyanAccent
+                                      : Colors.white,
+                                ),
+                                const SizedBox(width: 5),
+                                Text(
+                                  role == UserRole.specialist
+                                      ? 'Explore'
+                                      : 'Mentors',
+                                  style: GoogleFonts.inter(
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w700,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                                if (unreadCount > 0) ...[
+                                  const SizedBox(width: 5),
+                                  Container(
+                                    width: 6,
+                                    height: 6,
+                                    decoration: const BoxDecoration(
+                                      color: Color(0xFF34D399),
+                                      shape: BoxShape.circle,
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      RoleHeaderBar.buildNotificationButton(
+                        context: context,
+                        ref: ref,
+                        state: state,
+                        unreadCount: unreadCount,
+                        darkSurface: true,
+                      ),
+                      const SizedBox(width: 8),
+                      RoleHeaderBar.buildAccountMenuButton(
+                        context: context,
+                        ref: ref,
+                        currentUser: user,
+                        roleColor: roleColor,
+                        darkSurface: true,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 20),
+                  child,
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -731,9 +1353,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       case 1:
         return _buildMentorshipInboxTab(state, role);
       case 2:
-        return _buildSentinelAuditTab(state, role);
-      case 3:
-        return _buildProfileTab(user, role);
+        return _buildProfileTab(user, role, state);
       case 0:
       default:
         return _buildStudiesHub(user, role, state, projects);
@@ -747,127 +1367,124 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     List<ResearchProject> projects,
   ) {
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.only(bottom: 108),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Hero Welcome Banner
-          _buildHeroBanner(user, role),
-          const SizedBox(height: 16),
-
-          // Role-Specific KPI Stat Cards
-          _buildKpiMetrics(role, state),
-          const SizedBox(height: 18),
-
-          // Priority Action Card (Specialist triage or Admin verification)
-          if (role == UserRole.specialist) _buildSpecialistPriorityAction(state),
-          if (role == UserRole.researcher) _buildResearcherPriorityAction(state),
+          // Unified Flowing Header Canvas (includes integrated Glass Metric Dock)
+          _buildHeroBanner(user, role, state),
           const SizedBox(height: 20),
 
-          // Active Projects Section
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Row(
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Priority Action Card (Specialist triage only)
+                if (role == UserRole.specialist) ...[
+                  _buildSpecialistPriorityAction(state),
+                  const SizedBox(height: 18),
+                ],
+
+                // Clean Editorial Studies Header
+                Row(
                   children: [
-                    const Icon(Icons.folder_shared_outlined, size: 20, color: AppTheme.primaryNavy),
+                    Text(
+                      'Studies',
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w800,
+                        color: AppTheme.primaryNavy,
+                        letterSpacing: -0.3,
+                      ),
+                    ),
                     const SizedBox(width: 8),
-                    Flexible(
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 2.5,
+                      ),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFEEF2FF),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
                       child: Text(
-                        'Active Collaborative Studies',
-                        style: GoogleFonts.plusJakartaSans(fontSize: 15, fontWeight: FontWeight.w700),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                        '${projects.length}',
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w800,
+                          color: const Color(0xFF4F46E5),
+                        ),
+                      ),
+                    ),
+                    const Spacer(),
+                    Material(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(20),
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(20),
+                        onTap: () {
+                          ref
+                              .read(appStateProvider.notifier)
+                              .refreshFromNeonDb();
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text('Clinical workspace synchronized.'),
+                              duration: Duration(seconds: 2),
+                              behavior: SnackBarBehavior.fixed,
+                            ),
+                          );
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 11,
+                            vertical: 6,
+                          ),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(color: const Color(0xFFE2E8F0)),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(
+                                Icons.sync_rounded,
+                                size: 14,
+                                color: AppTheme.accentCyan,
+                              ),
+                              const SizedBox(width: 5),
+                              Text(
+                                'Sync',
+                                style: GoogleFonts.inter(
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppTheme.primaryNavy,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
                     ),
                   ],
                 ),
-              ),
-              const SizedBox(width: 8),
-              Row(
-                children: [
-                  IconButton(
-                    icon: const Icon(Icons.sync_rounded, size: 18, color: AppTheme.accentCyan),
-                    tooltip: 'Sync with NeonDB Cloud',
-                    onPressed: () {
-                      ref.read(appStateProvider.notifier).refreshFromNeonDb();
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Clinical workspace synchronized.'),
-                          duration: Duration(seconds: 2),
-                          behavior: SnackBarBehavior.floating,
-                        ),
-                      );
-                    },
+                const SizedBox(height: 12),
+
+                // Projects List or Modern Pipeline Showcase Empty State
+                if (projects.isEmpty)
+                  _buildEmptyStudiesShowcase()
+                else
+                  ...projects.map(
+                    (project) => _buildProjectCard(project, role),
                   ),
-                  Text(
-                    '${projects.length} Active',
-                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppTheme.textSecondary),
-                  ),
-                ],
-              ),
-            ],
+                const SizedBox(height: 20),
+
+                // Clinical Research Toolkit
+                _buildClinicalToolkit(),
+                const SizedBox(height: 36),
+              ],
+            ),
           ),
-          const SizedBox(height: 12),
-
-          // Projects List or Clean Live Empty State
-          if (projects.isEmpty)
-            Card(
-              margin: const EdgeInsets.symmetric(vertical: 8),
-              elevation: 0,
-              color: Colors.white,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-                side: BorderSide(color: Colors.grey.shade200, width: 1.2),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 32, horizontal: 20),
-                child: Center(
-                  child: Column(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(16),
-                        decoration: BoxDecoration(
-                          color: AppTheme.primaryNavy.withValues(alpha: 0.08),
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Icon(Icons.science_outlined, size: 36, color: AppTheme.primaryNavy),
-                      ),
-                      const SizedBox(height: 16),
-                      const Text(
-                        'No Active Clinical Studies',
-                        style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: AppTheme.primaryNavy),
-                      ),
-                      const SizedBox(height: 6),
-                      const Text(
-                        'Begin by documenting your clinical observation or puzzle to initiate Stage 01 with AI-assisted question formulation.',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(color: AppTheme.textSecondary, fontSize: 12.5, height: 1.4),
-                      ),
-                      const SizedBox(height: 20),
-                      ElevatedButton.icon(
-                        onPressed: _showNewProjectDialog,
-                        icon: const Icon(Icons.add_rounded, size: 18),
-                        label: const Text('Start New Study'),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppTheme.primaryNavy,
-                          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            )
-          else
-            ...projects.map((project) => _buildProjectCard(project, role)),
-          const SizedBox(height: 20),
-
-          // Clinical Research Toolkit
-          _buildClinicalToolkit(),
-          const SizedBox(height: 40),
         ],
       ),
     );
@@ -876,15 +1493,24 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   Widget _buildMentorshipInboxTab(AppState state, UserRole role) {
     final user = state.currentUser;
     final allProjects = state.projects;
-    final unassigned = allProjects.where((p) => p.assignedSpecialist == null).toList();
-    final myPaired = allProjects.where((p) => p.assignedSpecialist?.id == user.id).toList();
-    final paired = allProjects.where((p) => p.assignedSpecialist != null).toList();
+    final unassigned = allProjects
+        .where((p) => p.assignedSpecialist == null)
+        .toList();
+    final myPaired = allProjects
+        .where((p) => p.assignedSpecialist?.id == user.id)
+        .toList();
+    final paired = allProjects
+        .where((p) => p.assignedSpecialist != null)
+        .toList();
 
     // Filter projects for the specialist explore view
     final filteredProjects = allProjects.where((p) {
-      final matchesSearch = _doctorSearchQuery.isEmpty ||
+      final matchesSearch =
+          _doctorSearchQuery.isEmpty ||
           p.title.toLowerCase().contains(_doctorSearchQuery.toLowerCase()) ||
-          p.clinicalArea.toLowerCase().contains(_doctorSearchQuery.toLowerCase()) ||
+          p.clinicalArea.toLowerCase().contains(
+            _doctorSearchQuery.toLowerCase(),
+          ) ||
           p.ownerName.toLowerCase().contains(_doctorSearchQuery.toLowerCase());
       if (!matchesSearch) return false;
 
@@ -899,474 +1525,593 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     }).toList();
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 850),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Header Card
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFF0F172A), Color(0xFF1E293B)],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(10),
-                      decoration: BoxDecoration(
-                        color: AppTheme.doctorColor.withValues(alpha: 0.2),
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(Icons.explore_rounded, color: AppTheme.doctorColor, size: 24),
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            role == UserRole.specialist
-                                ? 'Clinical Explore & Triage Portal'
-                                : 'Specialist Guidance Hub',
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w800,
-                              color: Colors.white,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            role == UserRole.specialist
-                                ? '${allProjects.length} live research studies launched across the institution (${unassigned.length} awaiting mentor pairing)'
-                                : 'Collaborate with verified department faculty & biostatisticians',
-                            style: const TextStyle(fontSize: 11.5, color: Colors.white70),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 16),
-
-              // Search & Filter Explorer Bar (for Doctor / Specialist explore)
-              if (role == UserRole.specialist) ...[
-                // Search Input
+      padding: const EdgeInsets.only(bottom: 108),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _buildFlowingTopCanvas(
+            user: user,
+            role: role,
+            state: state,
+            bottomPadding: 22,
+            child: Row(
+              children: [
                 Container(
+                  padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Colors.grey.shade200),
-                  ),
-                  child: TextField(
-                    onChanged: (val) {
-                      setState(() {
-                        _doctorSearchQuery = val.trim();
-                      });
-                    },
-                    decoration: InputDecoration(
-                      hintText: 'Search live studies by keyword, discipline, or PI...',
-                      hintStyle: const TextStyle(fontSize: 12.5, color: AppTheme.textMuted),
-                      prefixIcon: const Icon(Icons.search_rounded, size: 20, color: AppTheme.primaryNavy),
-                      suffixIcon: _doctorSearchQuery.isNotEmpty
-                          ? IconButton(
-                              icon: const Icon(Icons.clear_rounded, size: 18),
-                              onPressed: () {
-                                setState(() {
-                                  _doctorSearchQuery = '';
-                                });
-                              },
-                            )
-                          : null,
-                      border: InputBorder.none,
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                    color: Colors.white.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.2),
                     ),
                   ),
+                  child: const Icon(
+                    Icons.explore_rounded,
+                    color: Colors.cyanAccent,
+                    size: 22,
+                  ),
                 ),
-                const SizedBox(height: 10),
-
-                // Category Filter Chips
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _buildExploreChip('All', 'All Launches (${allProjects.length})'),
-                      const SizedBox(width: 8),
-                      _buildExploreChip('Open', 'Open for Mentorship (${unassigned.length})'),
-                      const SizedBox(width: 8),
-                      _buildExploreChip('MyCollabs', 'My Co-Authored (${myPaired.length})'),
-                      const SizedBox(width: 8),
-                      _buildExploreChip('Paired', 'All Paired (${paired.length})'),
+                      Text(
+                        role == UserRole.specialist
+                            ? 'Explore Studies'
+                            : 'Specialist Mentors',
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w800,
+                          color: Colors.white,
+                          letterSpacing: -0.3,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        role == UserRole.specialist
+                            ? '${allProjects.length} active · ${unassigned.length} open for mentorship'
+                            : 'Verified department faculty & mentors',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: Colors.white70,
+                        ),
+                      ),
                     ],
                   ),
                 ),
-                const SizedBox(height: 16),
               ],
-
-              // Section Title
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Expanded(
-                    child: Text(
-                      role == UserRole.specialist
-                          ? 'Researcher Study Launches (${filteredProjects.length})'
-                          : 'Active Collaborative Studies (${allProjects.length})',
-                      style: GoogleFonts.plusJakartaSans(fontSize: 13.5, fontWeight: FontWeight.w700),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
-                    decoration: BoxDecoration(
-                      color: AppTheme.doctorColor.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(6),
-                      border: Border.all(color: AppTheme.doctorColor.withValues(alpha: 0.3), width: 0.8),
-                    ),
-                    child: const Text(
-                      'Live Cloud',
-                      style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: AppTheme.doctorColor),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 10),
-
-              if (state.isSyncing && filteredProjects.isEmpty)
-                const ShimmerProjectList(itemCount: 3)
-              else if (filteredProjects.isEmpty)
-                Card(
-                  color: Colors.white,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                  child: Padding(
-                    padding: const EdgeInsets.all(28),
-                    child: Center(
-                      child: Column(
-                        children: [
-                          Icon(Icons.folder_open_rounded, color: Colors.grey.shade400, size: 36),
-                          const SizedBox(height: 10),
-                          Text(
-                            _doctorSearchQuery.isNotEmpty
-                                ? 'No Studies Matching "$_doctorSearchQuery"'
-                                : 'No Studies in this Category',
-                            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 18, 16, 16),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 850),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Search & Filter Explorer Bar (for Doctor / Specialist explore)
+                    if (role == UserRole.specialist) ...[
+                      // Search Input
+                      Container(
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: Colors.grey.shade200),
+                        ),
+                        child: TextField(
+                          onChanged: (val) {
+                            setState(() {
+                              _doctorSearchQuery = val.trim();
+                            });
+                          },
+                          decoration: InputDecoration(
+                            hintText:
+                                'Search live studies by keyword, discipline, or PI...',
+                            hintStyle: const TextStyle(
+                              fontSize: 12.5,
+                              color: AppTheme.textMuted,
+                            ),
+                            prefixIcon: const Icon(
+                              Icons.search_rounded,
+                              size: 20,
+                              color: AppTheme.primaryNavy,
+                            ),
+                            suffixIcon: _doctorSearchQuery.isNotEmpty
+                                ? IconButton(
+                                    icon: const Icon(
+                                      Icons.clear_rounded,
+                                      size: 18,
+                                    ),
+                                    onPressed: () {
+                                      setState(() {
+                                        _doctorSearchQuery = '';
+                                      });
+                                    },
+                                  )
+                                : null,
+                            border: InputBorder.none,
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 12,
+                            ),
                           ),
-                          const SizedBox(height: 4),
-                          Text(
-                            _doctorSearchQuery.isNotEmpty
-                                ? 'Try searching by clinical area or clear the search query.'
-                                : 'When researchers formulate new clinical studies, they will appear here.',
-                            style: const TextStyle(color: AppTheme.textSecondary, fontSize: 12),
-                            textAlign: TextAlign.center,
-                          ),
-                          if (_doctorSearchQuery.isNotEmpty) ...[
-                            const SizedBox(height: 12),
-                            TextButton.icon(
-                              onPressed: () => setState(() => _doctorSearchQuery = ''),
-                              icon: const Icon(Icons.refresh_rounded, size: 16),
-                              label: const Text('Reset Search'),
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+
+                      // Category Filter Chips
+                      SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Row(
+                          children: [
+                            _buildExploreChip(
+                              'All',
+                              'All (${allProjects.length})',
+                            ),
+                            const SizedBox(width: 8),
+                            _buildExploreChip(
+                              'Open',
+                              'Open (${unassigned.length})',
+                            ),
+                            const SizedBox(width: 8),
+                            _buildExploreChip(
+                              'MyCollabs',
+                              'My Collabs (${myPaired.length})',
+                            ),
+                            const SizedBox(width: 8),
+                            _buildExploreChip(
+                              'Paired',
+                              'Paired (${paired.length})',
                             ),
                           ],
-                        ],
+                        ),
                       ),
-                    ),
-                  ),
-                )
-              else
-                ...filteredProjects.map((p) {
-                  final isUnassigned = p.assignedSpecialist == null;
-                  final isMyCollab = p.assignedSpecialist?.id == user.id;
-                  final hasPendingInvite = p.specialistRequest != null && p.specialistRequest!.status == RequestStatus.pending;
+                      const SizedBox(height: 16),
+                    ],
 
-                  return Card(
-                    margin: const EdgeInsets.only(bottom: 12),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                      side: BorderSide(
-                        color: isUnassigned
-                            ? (hasPendingInvite ? const Color(0xFF93C5FD) : const Color(0xFF6EE7B7))
-                            : (isMyCollab ? const Color(0xFF93C5FD) : Colors.grey.shade200),
-                        width: 1.2,
-                      ),
-                    ),
-                    color: isUnassigned
-                        ? (hasPendingInvite ? const Color(0xFFF0FDF4) : const Color(0xFFF0FDF4))
-                        : (isMyCollab ? const Color(0xFFF8FAFC) : Colors.white),
-                    child: Padding(
-                      padding: const EdgeInsets.all(14),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          // Top Meta Row (Area + Lead PI)
-                          Row(
-                            children: [
-                              Flexible(
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                                  decoration: BoxDecoration(
-                                    color: isUnassigned ? AppTheme.doctorColor : AppTheme.primaryNavy,
-                                    borderRadius: BorderRadius.circular(6),
-                                  ),
-                                  child: Text(
-                                    p.clinicalArea.isNotEmpty ? p.clinicalArea : 'General Medicine',
-                                    style: const TextStyle(color: Colors.white, fontSize: 9.5, fontWeight: FontWeight.w700),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              Flexible(
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                  decoration: BoxDecoration(
-                                    color: AppTheme.bgSurface,
-                                    borderRadius: BorderRadius.circular(4),
-                                    border: Border.all(color: AppTheme.borderSubtle),
-                                  ),
-                                  child: Text(
-                                    'Stage 0${p.currentStage.stepNumber} · ${p.currentStage.title}',
-                                    style: const TextStyle(fontSize: 9.5, fontWeight: FontWeight.w700, color: AppTheme.primaryNavy),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ),
-                              ),
-                              const Spacer(),
-                              Flexible(
-                                child: Text(
-                                  p.ownerName,
-                                  style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppTheme.textSecondary),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 10),
-
-                          // Title
-                          Text(
-                            p.title,
-                            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AppTheme.primaryNavy),
-                          ),
-                          const SizedBox(height: 4),
-
-                          // Observation / Question snippet
-                          Text(
-                            p.aiClarifiedQuestion.isNotEmpty
-                                ? 'Research Question: ${p.aiClarifiedQuestion}'
-                                : (p.observationText.isNotEmpty ? p.observationText : 'Clinical protocol in initial question formulation.'),
-                            style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary),
-                            maxLines: 2,
+                    // Section Title
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            role == UserRole.specialist
+                                ? 'Researcher Study Launches (${filteredProjects.length})'
+                                : 'Active Collaborative Studies (${allProjects.length})',
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w700,
+                            ),
+                            maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
-                          const SizedBox(height: 8),
-
-                          // PICO Framework Snapshot (Previewed on Doctor side before accepting!)
-                          Container(
-                            margin: const EdgeInsets.symmetric(vertical: 4),
-                            padding: const EdgeInsets.all(10),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFF8FAFC),
-                              borderRadius: BorderRadius.circular(8),
-                              border: Border.all(color: const Color(0xFFE2E8F0)),
+                        ),
+                        const SizedBox(width: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 7,
+                            vertical: 2.5,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppTheme.doctorColor.withValues(alpha: 0.12),
+                            borderRadius: BorderRadius.circular(6),
+                            border: Border.all(
+                              color: AppTheme.doctorColor.withValues(
+                                alpha: 0.3,
+                              ),
+                              width: 0.8,
                             ),
+                          ),
+                          child: const Text(
+                            'Live Cloud',
+                            style: TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w700,
+                              color: AppTheme.doctorColor,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+
+                    if (state.isSyncing && filteredProjects.isEmpty)
+                      const ShimmerProjectList(itemCount: 3)
+                    else if (filteredProjects.isEmpty)
+                      Card(
+                        color: Colors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.all(28),
+                          child: Center(
+                            child: Column(
+                              children: [
+                                Icon(
+                                  Icons.folder_open_rounded,
+                                  color: Colors.grey.shade400,
+                                  size: 36,
+                                ),
+                                const SizedBox(height: 10),
+                                Text(
+                                  _doctorSearchQuery.isNotEmpty
+                                      ? 'No Studies Matching "$_doctorSearchQuery"'
+                                      : 'No Studies in this Category',
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  _doctorSearchQuery.isNotEmpty
+                                      ? 'Try searching by clinical area or clear the search query.'
+                                      : 'When researchers formulate new clinical studies, they will appear here.',
+                                  style: const TextStyle(
+                                    color: AppTheme.textSecondary,
+                                    fontSize: 12,
+                                  ),
+                                  textAlign: TextAlign.center,
+                                ),
+                                if (_doctorSearchQuery.isNotEmpty) ...[
+                                  const SizedBox(height: 12),
+                                  TextButton.icon(
+                                    onPressed: () =>
+                                        setState(() => _doctorSearchQuery = ''),
+                                    icon: const Icon(
+                                      Icons.refresh_rounded,
+                                      size: 16,
+                                    ),
+                                    label: const Text('Reset Search'),
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
+                        ),
+                      )
+                    else
+                      ...filteredProjects.map((p) {
+                        final isUnassigned = p.assignedSpecialist == null;
+                        final isMyCollab = p.assignedSpecialist?.id == user.id;
+                        final hasPendingInvite =
+                            p.specialistRequest != null &&
+                            p.specialistRequest!.status ==
+                                RequestStatus.pending;
+
+                        return Card(
+                          margin: const EdgeInsets.only(bottom: 12),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                            side: BorderSide(
+                              color: isUnassigned
+                                  ? (hasPendingInvite
+                                        ? const Color(0xFF93C5FD)
+                                        : const Color(0xFF6EE7B7))
+                                  : (isMyCollab
+                                        ? const Color(0xFF93C5FD)
+                                        : Colors.grey.shade200),
+                              width: 1.2,
+                            ),
+                          ),
+                          color: isUnassigned
+                              ? (hasPendingInvite
+                                    ? const Color(0xFFF0FDF4)
+                                    : const Color(0xFFF0FDF4))
+                              : (isMyCollab
+                                    ? const Color(0xFFF8FAFC)
+                                    : Colors.white),
+                          child: Padding(
+                            padding: const EdgeInsets.all(14),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
+                                // Top Meta Row (Area + Lead PI)
                                 Row(
                                   children: [
-                                    const Icon(Icons.schema_outlined, size: 13, color: AppTheme.primaryNavy),
-                                    const SizedBox(width: 5),
-                                    const Text(
-                                      'PICO Clinical Framework Parameters',
-                                      style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: AppTheme.primaryNavy),
+                                    Flexible(
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 8,
+                                          vertical: 3,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: isUnassigned
+                                              ? AppTheme.doctorColor
+                                              : AppTheme.primaryNavy,
+                                          borderRadius: BorderRadius.circular(
+                                            6,
+                                          ),
+                                        ),
+                                        child: Text(
+                                          p.clinicalArea.isNotEmpty
+                                              ? p.clinicalArea
+                                              : 'General Medicine',
+                                          style: const TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 9.5,
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Flexible(
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 6,
+                                          vertical: 2,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: AppTheme.bgSurface,
+                                          borderRadius: BorderRadius.circular(
+                                            4,
+                                          ),
+                                          border: Border.all(
+                                            color: AppTheme.borderSubtle,
+                                          ),
+                                        ),
+                                        child: Text(
+                                          'Stage 0${p.currentStage.stepNumber} · ${p.currentStage.title}',
+                                          style: const TextStyle(
+                                            fontSize: 9.5,
+                                            fontWeight: FontWeight.w700,
+                                            color: AppTheme.primaryNavy,
+                                          ),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
                                     ),
                                     const Spacer(),
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
-                                      decoration: BoxDecoration(
-                                        color: p.clarityScore > 0 ? const Color(0xFFECFDF5) : const Color(0xFFEFF6FF),
-                                        borderRadius: BorderRadius.circular(4),
-                                      ),
+                                    Flexible(
                                       child: Text(
-                                        p.clarityScore > 0 ? '${p.clarityScore.toInt()}% Clarity' : 'Pre-Structured',
-                                        style: TextStyle(
-                                          fontSize: 9.5,
-                                          fontWeight: FontWeight.w700,
-                                          color: p.clarityScore > 0 ? AppTheme.doctorColor : AppTheme.researcherColor,
+                                        p.ownerName,
+                                        style: const TextStyle(
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w600,
+                                          color: AppTheme.textSecondary,
                                         ),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
                                       ),
                                     ),
                                   ],
                                 ),
-                                const SizedBox(height: 6),
-                                _buildPicoCompactRow(
-                                  'P (Population)',
-                                  p.pico.population.isNotEmpty ? p.pico.population : 'Cohort meeting inclusion criteria in ${p.clinicalArea}',
-                                  const Color(0xFF0284C7),
+                                const SizedBox(height: 10),
+
+                                // Title
+                                Text(
+                                  p.title,
+                                  style: const TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w800,
+                                    color: AppTheme.primaryNavy,
+                                  ),
                                 ),
-                                const SizedBox(height: 4),
-                                _buildPicoCompactRow(
-                                  'I (Intervention)',
-                                  p.pico.intervention.isNotEmpty ? p.pico.intervention : 'Investigational therapy / clinical protocol',
-                                  const Color(0xFF0F766E),
+                                const SizedBox(height: 8),
+
+                                // Status Pill - Tailored strictly by role!
+                                Row(
+                                  children: [
+                                    Icon(
+                                      role == UserRole.specialist
+                                          ? (isUnassigned
+                                                ? (hasPendingInvite
+                                                      ? Icons
+                                                            .mark_email_unread_rounded
+                                                      : Icons
+                                                            .fiber_manual_record_rounded)
+                                                : (isMyCollab
+                                                      ? Icons.handshake_rounded
+                                                      : Icons.verified_rounded))
+                                          : (p.assignedSpecialist != null
+                                                ? Icons.verified_rounded
+                                                : (hasPendingInvite
+                                                      ? Icons
+                                                            .hourglass_top_rounded
+                                                      : Icons
+                                                            .person_search_rounded)),
+                                      size: 13,
+                                      color: role == UserRole.specialist
+                                          ? (isUnassigned
+                                                ? AppTheme.doctorColor
+                                                : (isMyCollab
+                                                      ? AppTheme.researcherColor
+                                                      : AppTheme.textMuted))
+                                          : (p.assignedSpecialist != null
+                                                ? AppTheme.doctorColor
+                                                : (hasPendingInvite
+                                                      ? AppTheme.accentTeal
+                                                      : Colors.amber.shade800)),
+                                    ),
+                                    const SizedBox(width: 4),
+                                    Expanded(
+                                      child: Text(
+                                        role == UserRole.specialist
+                                            ? (isUnassigned
+                                                  ? (hasPendingInvite &&
+                                                            p
+                                                                    .specialistRequest
+                                                                    ?.specialistId ==
+                                                                user.id
+                                                        ? 'Direct invite from ${p.ownerName}'
+                                                        : 'Open for mentorship')
+                                                  : (isMyCollab
+                                                        ? 'Your co-authored study'
+                                                        : 'Mentor: ${p.assignedSpecialist!.name}'))
+                                            : (p.assignedSpecialist != null
+                                                  ? 'Mentor: ${p.assignedSpecialist!.name}'
+                                                  : (hasPendingInvite
+                                                        ? 'Invited ${p.specialistRequest!.specialistName}'
+                                                        : 'Awaiting specialist')),
+                                        style: TextStyle(
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w600,
+                                          color: role == UserRole.specialist
+                                              ? (isUnassigned
+                                                    ? AppTheme.doctorColor
+                                                    : (isMyCollab
+                                                          ? AppTheme
+                                                                .researcherColor
+                                                          : AppTheme
+                                                                .textSecondary))
+                                              : (p.assignedSpecialist != null
+                                                    ? AppTheme.doctorColor
+                                                    : (hasPendingInvite
+                                                          ? AppTheme.accentTeal
+                                                          : Colors
+                                                                .amber
+                                                                .shade900)),
+                                        ),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                                const SizedBox(height: 4),
-                                _buildPicoCompactRow(
-                                  'O (Outcome)',
-                                  p.pico.outcome.isNotEmpty ? p.pico.outcome : 'Primary clinical endpoints & efficacy',
-                                  const Color(0xFF10B981),
+                                const SizedBox(height: 12),
+
+                                // Action Buttons (Wrap prevents overflow on all display sizes!)
+                                Wrap(
+                                  spacing: 8,
+                                  runSpacing: 8,
+                                  children: [
+                                    if (role == UserRole.specialist)
+                                      ElevatedButton.icon(
+                                        onPressed: () =>
+                                            _showDoctorProposalDetailsModal(p),
+                                        icon: const Icon(
+                                          Icons.visibility_rounded,
+                                          size: 14,
+                                        ),
+                                        label: const Text(
+                                          'Details',
+                                          style: TextStyle(fontSize: 11),
+                                        ),
+                                        style: ElevatedButton.styleFrom(
+                                          backgroundColor: isUnassigned
+                                              ? AppTheme.primaryNavy
+                                              : AppTheme.bgSurface,
+                                          foregroundColor: isUnassigned
+                                              ? Colors.white
+                                              : AppTheme.primaryNavy,
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 12,
+                                            vertical: 8,
+                                          ),
+                                          elevation: isUnassigned ? 1 : 0,
+                                          side: isUnassigned
+                                              ? null
+                                              : const BorderSide(
+                                                  color: AppTheme.borderSubtle,
+                                                ),
+                                        ),
+                                      ),
+
+                                    if (isUnassigned &&
+                                        role == UserRole.specialist)
+                                      ElevatedButton.icon(
+                                        onPressed: () {
+                                          ref
+                                              .read(appStateProvider.notifier)
+                                              .acceptMentorship(p.id);
+                                          ScaffoldMessenger.of(
+                                            context,
+                                          ).showSnackBar(
+                                            SnackBar(
+                                              content: Text(
+                                                'Accepted mentorship for "${p.title}"!',
+                                              ),
+                                            ),
+                                          );
+                                          _openProject(p.id);
+                                        },
+                                        icon: const Icon(
+                                          Icons.handshake_rounded,
+                                          size: 15,
+                                        ),
+                                        label: const Text(
+                                          'Accept',
+                                          style: TextStyle(fontSize: 11),
+                                        ),
+                                        style: ElevatedButton.styleFrom(
+                                          backgroundColor: AppTheme.doctorColor,
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 12,
+                                            vertical: 8,
+                                          ),
+                                        ),
+                                      ),
+
+                                    if (isMyCollab ||
+                                        (role == UserRole.researcher &&
+                                            p.assignedSpecialist != null))
+                                      ElevatedButton.icon(
+                                        onPressed: () => _openProject(p.id),
+                                        icon: const Icon(
+                                          Icons.forum_rounded,
+                                          size: 15,
+                                        ),
+                                        label: const Text(
+                                          'Open Chat',
+                                          style: TextStyle(fontSize: 11),
+                                        ),
+                                        style: ElevatedButton.styleFrom(
+                                          backgroundColor:
+                                              role == UserRole.specialist
+                                              ? AppTheme.doctorColor
+                                              : AppTheme.primaryNavy,
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 12,
+                                            vertical: 8,
+                                          ),
+                                        ),
+                                      ),
+
+                                    if (role == UserRole.researcher &&
+                                        p.assignedSpecialist == null)
+                                      ElevatedButton.icon(
+                                        onPressed: () => _openProject(p.id),
+                                        icon: Icon(
+                                          hasPendingInvite
+                                              ? Icons.schedule_rounded
+                                              : Icons.person_search_rounded,
+                                          size: 15,
+                                        ),
+                                        label: Text(
+                                          hasPendingInvite
+                                              ? 'View Status'
+                                              : 'Find Mentor',
+                                          style: const TextStyle(fontSize: 11),
+                                        ),
+                                        style: ElevatedButton.styleFrom(
+                                          backgroundColor: AppTheme.primaryNavy,
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 12,
+                                            vertical: 8,
+                                          ),
+                                        ),
+                                      ),
+                                  ],
                                 ),
                               ],
                             ),
                           ),
-                          const SizedBox(height: 8),
-
-                          // Status Pill - Tailored strictly by role!
-                          Row(
-                            children: [
-                              Icon(
-                                role == UserRole.specialist
-                                    ? (isUnassigned
-                                        ? (hasPendingInvite ? Icons.mark_email_unread_rounded : Icons.fiber_manual_record_rounded)
-                                        : (isMyCollab ? Icons.handshake_rounded : Icons.verified_rounded))
-                                    : (p.assignedSpecialist != null
-                                        ? Icons.verified_rounded
-                                        : (hasPendingInvite ? Icons.hourglass_top_rounded : Icons.person_search_rounded)),
-                                size: 13,
-                                color: role == UserRole.specialist
-                                    ? (isUnassigned
-                                        ? AppTheme.doctorColor
-                                        : (isMyCollab ? AppTheme.researcherColor : AppTheme.textMuted))
-                                    : (p.assignedSpecialist != null
-                                        ? AppTheme.doctorColor
-                                        : (hasPendingInvite ? AppTheme.accentTeal : Colors.amber.shade800)),
-                              ),
-                              const SizedBox(width: 4),
-                              Expanded(
-                                child: Text(
-                                  role == UserRole.specialist
-                                      ? (isUnassigned
-                                          ? (hasPendingInvite && p.specialistRequest?.specialistId == user.id
-                                              ? 'Direct Mentorship Invite for You (${p.ownerName})'
-                                              : 'Open for Doctor Mentorship & Co-Authorship')
-                                          : (isMyCollab
-                                              ? 'You are active Guide & Co-Investigator'
-                                              : 'Mentored by ${p.assignedSpecialist!.name}'))
-                                      : (p.assignedSpecialist != null
-                                          ? 'Mentored by ${p.assignedSpecialist!.name} (${p.assignedSpecialist!.title})'
-                                          : (hasPendingInvite
-                                              ? 'Invitation sent to ${p.specialistRequest!.specialistName} (Pending Doctor Acceptance)'
-                                              : 'Awaiting Specialist Doctor Assignment')),
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w600,
-                                    color: role == UserRole.specialist
-                                        ? (isUnassigned
-                                            ? AppTheme.doctorColor
-                                            : (isMyCollab ? AppTheme.researcherColor : AppTheme.textSecondary))
-                                        : (p.assignedSpecialist != null
-                                            ? AppTheme.doctorColor
-                                            : (hasPendingInvite ? AppTheme.accentTeal : Colors.amber.shade900)),
-                                  ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 12),
-
-                          // Action Buttons (Wrap prevents overflow on all display sizes!)
-                          Wrap(
-                            spacing: 8,
-                            runSpacing: 8,
-                            children: [
-                              // 1. DOCTOR-ONLY ACTION: Review Full PICO & Launch Dossier Modal (Primary inspection before accepting!)
-                              if (role == UserRole.specialist)
-                                ElevatedButton.icon(
-                                  onPressed: () => _showDoctorProposalDetailsModal(p),
-                                  icon: const Icon(Icons.visibility_rounded, size: 14),
-                                  label: Text(
-                                    isUnassigned ? 'Review Full PICO & Launch Detail' : 'Inspect Study Launch Dossier',
-                                    style: const TextStyle(fontSize: 11),
-                                  ),
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: isUnassigned ? AppTheme.primaryNavy : AppTheme.bgSurface,
-                                    foregroundColor: isUnassigned ? Colors.white : AppTheme.primaryNavy,
-                                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                                    elevation: isUnassigned ? 1 : 0,
-                                    side: isUnassigned ? null : const BorderSide(color: AppTheme.borderSubtle),
-                                  ),
-                                ),
-
-                              // 2. DOCTOR-ONLY ACTION: Direct Accept Mentorship
-                              if (isUnassigned && role == UserRole.specialist)
-                                ElevatedButton.icon(
-                                  onPressed: () {
-                                    ref.read(appStateProvider.notifier).acceptMentorship(p.id);
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(content: Text('Accepted mentorship for "${p.title}"!')),
-                                    );
-                                    _openProject(p.id);
-                                  },
-                                  icon: const Icon(Icons.handshake_rounded, size: 15),
-                                  label: const Text('Accept Mentorship & Co-Author', style: TextStyle(fontSize: 11)),
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: AppTheme.doctorColor,
-                                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                                  ),
-                                ),
-
-                              // 3. DOCTOR/RESEARCHER PAIRED ACTION: Open Workspace
-                              if (isMyCollab || (role == UserRole.researcher && p.assignedSpecialist != null))
-                                ElevatedButton.icon(
-                                  onPressed: () => _openProject(p.id),
-                                  icon: const Icon(Icons.forum_rounded, size: 15),
-                                  label: const Text('Open Joint Workspace & Chat', style: TextStyle(fontSize: 11)),
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: role == UserRole.specialist ? AppTheme.doctorColor : AppTheme.primaryNavy,
-                                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                                  ),
-                                ),
-
-                              // 4. RESEARCHER-ONLY ACTION: Invite pending status or Find Mentor
-                              if (role == UserRole.researcher && p.assignedSpecialist == null)
-                                ElevatedButton.icon(
-                                  onPressed: () => _openProject(p.id),
-                                  icon: Icon(hasPendingInvite ? Icons.schedule_rounded : Icons.person_search_rounded, size: 15),
-                                  label: Text(
-                                    hasPendingInvite ? 'Inspect Proposal & Invite Status' : 'Find Specialist Mentor →',
-                                    style: const TextStyle(fontSize: 11),
-                                  ),
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: AppTheme.primaryNavy,
-                                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                                  ),
-                                ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                }),
-              const SizedBox(height: 30),
-            ],
+                        );
+                      }),
+                    const SizedBox(height: 30),
+                  ],
+                ),
+              ),
+            ),
           ),
-        ),
+        ],
       ),
     );
   }
@@ -1394,409 +2139,351 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  Widget _buildSentinelAuditTab(AppState state, UserRole role) {
-    final events = state.auditEvents;
-
+  Widget _buildProfileTab(UserProfile user, UserRole role, AppState state) {
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 850),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Sentinel AI Privacy Monitor (Responsive)
-              Container(
-                padding: const EdgeInsets.all(18),
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFF0F2027), Color(0xFF203A43), Color(0xFF2C5364)],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                  borderRadius: BorderRadius.circular(16),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.2),
-                      blurRadius: 10,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(8),
-                          decoration: BoxDecoration(
-                            color: Colors.tealAccent.withValues(alpha: 0.2),
-                            shape: BoxShape.circle,
-                            border: Border.all(color: Colors.tealAccent, width: 1.2),
-                          ),
-                          child: const Icon(Icons.shield_rounded, color: Colors.tealAccent, size: 20),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Sentinel AI Privacy Sentinel',
-                                style: GoogleFonts.plusJakartaSans(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w800,
-                                  color: Colors.white,
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              const SizedBox(height: 2),
-                              const Row(
-                                children: [
-                                  Icon(Icons.lock_rounded, size: 11, color: Colors.tealAccent),
-                                  SizedBox(width: 4),
-                                  Expanded(
-                                    child: Text(
-                                      'Zero-PHI Real-Time De-Identification',
-                                      style: TextStyle(fontSize: 10.5, color: Colors.white70),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
-                        ),
+      padding: const EdgeInsets.only(bottom: 108),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _buildFlowingTopCanvas(
+            user: user,
+            role: role,
+            state: state,
+            bottomPadding: 26,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Container(
+                  width: 70,
+                  height: 70,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: LinearGradient(
+                      colors: [
+                        Colors.white.withValues(alpha: 0.24),
+                        (role == UserRole.specialist
+                                ? AppTheme.doctorColor
+                                : AppTheme.researcherColor)
+                            .withValues(alpha: 0.85),
                       ],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
                     ),
-                    const SizedBox(height: 14),
-                    const Text(
-                      'All clinical notes, observations, and protocol drafts are continuously audited. Patient identifiers (names, dates, MRNs, locations) are scrubbed prior to AI inference.',
-                      style: TextStyle(fontSize: 11.5, color: Colors.white70, height: 1.4),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 20),
-
-              // Immutable Audit Ledger
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Expanded(
-                    child: Text(
-                      'Live Compliance Audit Log (${events.length})',
-                      style: GoogleFonts.plusJakartaSans(fontSize: 14, fontWeight: FontWeight.w700),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.4),
+                      width: 2,
                     ),
                   ),
-                  IconButton(
-                icon: const Icon(Icons.refresh_rounded, size: 18),
-                tooltip: 'Refresh Ledger',
-                onPressed: () => ref.read(appStateProvider.notifier).refreshFromNeonDb(),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          if (events.isEmpty)
-            const Card(
-              child: Padding(
-                padding: EdgeInsets.all(24),
-                child: Center(
-                  child: Text('No audit events recorded yet.', style: TextStyle(color: AppTheme.textSecondary)),
-                ),
-              ),
-            )
-          else
-            ...events.map((ev) {
-              final isWarning = ev.severity.toLowerCase().contains('warn');
-              return Card(
-                margin: const EdgeInsets.only(bottom: 8),
-                elevation: 0,
-                color: Colors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
-                  side: BorderSide(color: Colors.grey.shade200),
-                ),
-                child: ListTile(
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
-                  leading: Icon(
-                    isWarning ? Icons.warning_amber_rounded : Icons.verified_user_rounded,
-                    color: isWarning ? AppTheme.warningOrange : AppTheme.accentTeal,
-                    size: 22,
-                  ),
-                  title: Text(ev.title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5)),
-                  subtitle: Text('${ev.description} • By: ${ev.performedBy}', style: const TextStyle(fontSize: 11, color: AppTheme.textSecondary)),
-                  trailing: Text(
-                    DateFormat('HH:mm').format(ev.timestamp),
-                    style: const TextStyle(fontSize: 10.5, color: AppTheme.textSecondary),
+                  alignment: Alignment.center,
+                  child: Text(
+                    user.avatarInitials,
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 22,
+                      fontWeight: FontWeight.w800,
+                      color: Colors.white,
+                    ),
                   ),
                 ),
-              );
-            }),
-          const SizedBox(height: 30),
-        ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildProfileTab(UserProfile user, UserRole role) {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 600),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // Profile Card
-              Card(
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                elevation: 0,
-                color: Colors.white,
-                child: Padding(
-                  padding: const EdgeInsets.all(20),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.center,
+                const SizedBox(height: 12),
+                Text(
+                  user.name,
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w800,
+                    color: Colors.white,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  '${user.title} · ${user.institution}',
+                  style: const TextStyle(fontSize: 12.5, color: Colors.white70),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 12),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 5,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(
+                      color: Colors.cyanAccent.withValues(alpha: 0.45),
+                    ),
+                  ),
+                  child: const Row(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      CircleAvatar(
-                        radius: 36,
-                        backgroundColor: AppTheme.primaryNavy,
-                        child: Text(
-                          user.avatarInitials,
-                          style: GoogleFonts.plusJakartaSans(fontSize: 22, fontWeight: FontWeight.w800, color: Colors.cyanAccent),
-                        ),
+                      Icon(
+                        Icons.verified_rounded,
+                        size: 14,
+                        color: Colors.cyanAccent,
                       ),
-                      const SizedBox(height: 12),
+                      SizedBox(width: 6),
                       Text(
-                        user.name,
-                        style: GoogleFonts.plusJakartaSans(fontSize: 18, fontWeight: FontWeight.w800, color: AppTheme.primaryNavy),
-                        textAlign: TextAlign.center,
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        '${user.title} • ${user.institution}',
-                        style: const TextStyle(fontSize: 12.5, color: AppTheme.textSecondary),
-                        textAlign: TextAlign.center,
-                      ),
-                      const SizedBox(height: 10),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: AppTheme.doctorColor.withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(20),
-                          border: Border.all(color: AppTheme.doctorColor, width: 0.8),
-                        ),
-                        child: const Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(Icons.verified_rounded, size: 14, color: AppTheme.doctorColor),
-                            SizedBox(width: 4),
-                            Text(
-                              'Verified Medical Practitioner',
-                              style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppTheme.doctorColor),
-                            ),
-                          ],
+                        'Verified Medical Practitioner',
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          color: Colors.white,
                         ),
                       ),
                     ],
                   ),
                 ),
-              ),
-          const SizedBox(height: 16),
-
-          // Clinical Specialty & Keywords
-          Text(
-            'Clinical Research Focus',
-            style: GoogleFonts.plusJakartaSans(
-              fontSize: 14,
-              fontWeight: FontWeight.w700,
-              color: AppTheme.textPrimary,
+              ],
             ),
           ),
-          const SizedBox(height: 10),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: user.researchKeywords.map((kw) => Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-              decoration: BoxDecoration(
-                color: const Color(0xFFF1F5F9), // Slate 100 - crisp, non-transparent fill
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(
-                  color: const Color(0xFF94A3B8), // Slate 400 - high-contrast visible border on physical screens
-                  width: 1.2,
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 600),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    // Clinical Specialty & Keywords
+                    Text(
+                      'Clinical Research Focus',
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: AppTheme.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: user.researchKeywords
+                          .map(
+                            (kw) => Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 8,
+                              ),
+                              decoration: BoxDecoration(
+                                color: const Color(
+                                  0xFFF1F5F9,
+                                ), // Slate 100 - crisp, non-transparent fill
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(
+                                  color: const Color(
+                                    0xFF94A3B8,
+                                  ), // Slate 400 - high-contrast visible border on physical screens
+                                  width: 1.2,
+                                ),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withValues(alpha: 0.04),
+                                    blurRadius: 4,
+                                    offset: const Offset(0, 1.5),
+                                  ),
+                                ],
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Container(
+                                    width: 7,
+                                    height: 7,
+                                    decoration: const BoxDecoration(
+                                      color: AppTheme.accentCyan,
+                                      shape: BoxShape.circle,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Text(
+                                    kw,
+                                    style: GoogleFonts.plusJakartaSans(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w700,
+                                      color: const Color(
+                                        0xFF0F172A,
+                                      ), // Slate 900 - dark, crisp, clear text
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          )
+                          .toList(),
+                    ),
+                    const SizedBox(height: 20),
+
+                    // GCP Certification
+                    Card(
+                      color: const Color(0xFFF8FAFC),
+                      child: ListTile(
+                        leading: const Icon(
+                          Icons.workspace_premium_rounded,
+                          color: AppTheme.accentCyan,
+                          size: 28,
+                        ),
+                        title: const Text(
+                          'ICH-GCP E6 (R2) Certified',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 13,
+                          ),
+                        ),
+                        subtitle: const Text(
+                          'Good Clinical Practice accreditation current for 2026.',
+                          style: TextStyle(fontSize: 11.5),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+
+                    // Actions: Sync & Sign Out
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton.icon(
+                        onPressed: () {
+                          ref
+                              .read(appStateProvider.notifier)
+                              .refreshFromNeonDb();
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text(
+                                'Synchronized with live cloud database.',
+                              ),
+                            ),
+                          );
+                        },
+                        icon: const Icon(Icons.cloud_sync_rounded, size: 18),
+                        label: const Text('Sync Data'),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppTheme.primaryNavy,
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton.icon(
+                        onPressed: () {
+                          Navigator.of(context).pushAndRemoveUntil(
+                            MaterialPageRoute(
+                              builder: (context) => const LoginScreen(),
+                            ),
+                            (route) => false,
+                          );
+                        },
+                        icon: const Icon(
+                          Icons.logout_rounded,
+                          size: 18,
+                          color: Colors.redAccent,
+                        ),
+                        label: const Text(
+                          'Sign Out',
+                          style: TextStyle(color: Colors.redAccent),
+                        ),
+                        style: OutlinedButton.styleFrom(
+                          side: const BorderSide(color: Colors.redAccent),
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 30),
+                  ],
                 ),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.04),
-                    blurRadius: 4,
-                    offset: const Offset(0, 1.5),
-                  ),
-                ],
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: 7,
-                    height: 7,
-                    decoration: const BoxDecoration(
-                      color: AppTheme.accentCyan,
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    kw,
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      color: const Color(0xFF0F172A), // Slate 900 - dark, crisp, clear text
-                    ),
-                  ),
-                ],
-              ),
-            )).toList(),
-          ),
-          const SizedBox(height: 20),
-
-          // GCP Certification
-          Card(
-            color: const Color(0xFFF8FAFC),
-            child: ListTile(
-              leading: const Icon(Icons.workspace_premium_rounded, color: AppTheme.accentCyan, size: 28),
-              title: const Text('ICH-GCP E6 (R2) Certified', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
-              subtitle: const Text('Good Clinical Practice accreditation current for 2026.', style: TextStyle(fontSize: 11.5)),
-            ),
-          ),
-          const SizedBox(height: 24),
-
-          // Actions: Sync & Sign Out
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton.icon(
-              onPressed: () {
-                ref.read(appStateProvider.notifier).refreshFromNeonDb();
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Synchronized with live cloud database.')),
-                );
-              },
-              icon: const Icon(Icons.cloud_sync_rounded, size: 18),
-              label: const Text('Synchronize Cloud Database'),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppTheme.primaryNavy,
-                padding: const EdgeInsets.symmetric(vertical: 14),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               ),
             ),
           ),
-          const SizedBox(height: 12),
-          SizedBox(
-            width: double.infinity,
-            child: OutlinedButton.icon(
-              onPressed: () {
-                Navigator.of(context).pushAndRemoveUntil(
-                  MaterialPageRoute(builder: (context) => const LoginScreen()),
-                  (route) => false,
-                );
-              },
-              icon: const Icon(Icons.logout_rounded, size: 18, color: Colors.redAccent),
-              label: const Text('Sign Out / Switch Portal', style: TextStyle(color: Colors.redAccent)),
-              style: OutlinedButton.styleFrom(
-                side: const BorderSide(color: Colors.redAccent),
-                padding: const EdgeInsets.symmetric(vertical: 14),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-              ),
-            ),
-          ),
-          const SizedBox(height: 30),
         ],
       ),
-    ),
-  ),
-);
+    );
   }
 
-  Widget _buildHeroBanner(UserProfile user, UserRole role) {
-    Color badgeColor;
-    String badgeText;
-    switch (role) {
-      case UserRole.researcher:
-        badgeColor = AppTheme.researcherColor;
-        badgeText = 'RESEARCHER PORTAL';
-        break;
-      case UserRole.specialist:
-      default:
-        badgeColor = AppTheme.doctorColor;
-        badgeText = 'DOCTOR / SPECIALIST PORTAL';
-        break;
-    }
+  Widget _buildHeroBanner(UserProfile user, UserRole role, AppState state) {
+    final badgeColor = role == UserRole.specialist
+        ? AppTheme.doctorColor
+        : const Color(0xFF60A5FA);
+    final badgeText = role == UserRole.specialist
+        ? 'SPECIALIST PORTAL'
+        : 'RESEARCHER PORTAL';
 
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            AppTheme.primaryNavy,
-            role == UserRole.specialist ? const Color(0xFF064E3B) : const Color(0xFF1E3A8A),
-          ],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: AppTheme.primaryNavy.withValues(alpha: 0.15),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
+    return _buildFlowingTopCanvas(
+      user: user,
+      role: role,
+      state: state,
+      bottomPadding: 22,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Flexible(
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: badgeColor.withValues(alpha: 0.35),
-                    borderRadius: BorderRadius.circular(6),
-                    border: Border.all(color: badgeColor, width: 0.8),
-                  ),
-                  child: Text(
-                    badgeText,
-                    style: GoogleFonts.inter(
-                      fontSize: 10,
-                      fontWeight: FontWeight.w800,
-                      color: Colors.white,
-                      letterSpacing: 0.6,
+              Expanded(
+                child: Row(
+                  children: [
+                    Container(
+                      width: 3.5,
+                      height: 14,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(2),
+                        gradient: LinearGradient(
+                          colors: role == UserRole.specialist
+                              ? const [Color(0xFF34D399), Color(0xFF2DD4BF)]
+                              : const [Color(0xFF38BDF8), Color(0xFF818CF8)],
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: badgeColor.withValues(alpha: 0.55),
+                            blurRadius: 8,
+                          ),
+                        ],
+                      ),
                     ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
+                    const SizedBox(width: 9),
+                    Flexible(
+                      child: Text(
+                        badgeText,
+                        style: GoogleFonts.inter(
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w700,
+                          color: role == UserRole.specialist
+                              ? const Color(0xFFA7F3D0)
+                              : const Color(0xFFBAE6FD),
+                          letterSpacing: 1.6,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
                 ),
               ),
               if (user.isVerified) ...[
-                const SizedBox(width: 8),
-                const Row(
+                const SizedBox(width: 12),
+                Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.verified_rounded, size: 14, color: Colors.cyanAccent),
-                    SizedBox(width: 4),
+                    const Icon(
+                      Icons.verified_rounded,
+                      size: 13.5,
+                      color: Color(0xFF38BDF8),
+                    ),
+                    const SizedBox(width: 4),
                     Text(
-                      'Institution Verified',
-                      style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, color: Colors.cyanAccent),
+                      'Verified',
+                      style: GoogleFonts.inter(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: const Color(0xFFBAE6FD),
+                      ),
                     ),
                   ],
                 ),
@@ -1807,87 +2494,383 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           Text(
             'Welcome, ${user.name}',
             style: GoogleFonts.plusJakartaSans(
-              fontSize: 22,
+              fontSize: 23.5,
               fontWeight: FontWeight.w800,
               color: Colors.white,
-              letterSpacing: -0.3,
+              letterSpacing: -0.5,
             ),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
           ),
           const SizedBox(height: 4),
           Text(
-            '${user.title} • ${user.institution}',
-            style: const TextStyle(fontSize: 12.5, color: Colors.white70),
+            '${user.title} · ${user.institution}',
+            style: GoogleFonts.inter(
+              fontSize: 12.5,
+              color: Colors.white.withValues(alpha: 0.72),
+              fontWeight: FontWeight.w500,
+            ),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
+          ),
+          const SizedBox(height: 18),
+          _buildGlassMetricDock(role, state),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildGlassMetricDock(UserRole role, AppState state) {
+    final List<({String label, String value, String unit, Color dot})> metrics;
+    if (role == UserRole.researcher) {
+      final activeCount = state.projects.length;
+      final picoCount = state.projects
+          .where((p) => p.pico.isComplete || p.pico.isConfirmed)
+          .length;
+      final picoPercent = state.projects.isEmpty
+          ? 0
+          : ((picoCount / state.projects.length) * 100).toInt();
+      final pairedCount = state.projects
+          .where((p) => p.assignedSpecialist != null)
+          .length;
+      metrics = [
+        (
+          label: 'DRAFT',
+          value: '$activeCount',
+          unit: 'active',
+          dot: const Color(0xFF60A5FA),
+        ),
+        (
+          label: 'PICO',
+          value: '$picoPercent%',
+          unit: 'ready',
+          dot: const Color(0xFF2DD4BF),
+        ),
+        (
+          label: 'MENTOR',
+          value: '$pairedCount',
+          unit: 'paired',
+          dot: const Color(0xFF34D399),
+        ),
+      ];
+    } else {
+      final pendingCount = state.projects
+          .where(
+            (p) =>
+                p.assignedSpecialist == null ||
+                p.specialistRequest?.status == RequestStatus.pending,
+          )
+          .length;
+      final inReviewCount = state.projects
+          .where(
+            (p) =>
+                p.currentStage == ProjectStage.protocolReview ||
+                p.protocolVersions.any(
+                  (v) => v.status == ProtocolStatus.inReview,
+                ),
+          )
+          .length;
+      final mentorshipsCount = state.projects
+          .where((p) => p.assignedSpecialist != null)
+          .length;
+      metrics = [
+        (
+          label: 'REQUESTS',
+          value: '$pendingCount',
+          unit: 'pending',
+          dot: const Color(0xFFFBBF24),
+        ),
+        (
+          label: 'PROTOCOLS',
+          value: '$inReviewCount',
+          unit: 'review',
+          dot: const Color(0xFF34D399),
+        ),
+        (
+          label: 'COHORTS',
+          value: '$mentorshipsCount',
+          unit: 'active',
+          dot: const Color(0xFF38BDF8),
+        ),
+      ];
+    }
+
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: Colors.white.withValues(alpha: 0.14),
+          width: 1,
+        ),
+      ),
+      child: Row(
+        children: [
+          for (int i = 0; i < metrics.length; i++) ...[
+            if (i > 0)
+              Container(
+                width: 1,
+                height: 30,
+                color: Colors.white.withValues(alpha: 0.12),
+              ),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          width: 6,
+                          height: 6,
+                          decoration: BoxDecoration(
+                            color: metrics[i].dot,
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                        const SizedBox(width: 5),
+                        Flexible(
+                          child: Text(
+                            metrics[i].label,
+                            style: GoogleFonts.inter(
+                              fontSize: 9.5,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 0.7,
+                              color: Colors.white.withValues(alpha: 0.65),
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.baseline,
+                        textBaseline: TextBaseline.alphabetic,
+                        children: [
+                          Text(
+                            metrics[i].value,
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w800,
+                              color: Colors.white,
+                            ),
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            metrics[i].unit,
+                            style: GoogleFonts.inter(
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w500,
+                              color: Colors.white.withValues(alpha: 0.60),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildEmptyStudiesShowcase() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [Colors.white, Color(0xFFF6F7FF)],
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+        ),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: const Color(0xFFE4E8F4), width: 1.2),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF0F172A).withValues(alpha: 0.04),
+            blurRadius: 18,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          // Visual 3-node Clinical Pipeline Preview
+          Row(
+            children: [
+              _buildPipelineStageNode(
+                step: '01',
+                label: 'Idea',
+                icon: Icons.lightbulb_outline_rounded,
+                accent: const Color(0xFF4F46E5),
+                highlighted: true,
+              ),
+              Expanded(
+                child: Container(
+                  height: 2,
+                  margin: const EdgeInsets.symmetric(horizontal: 6),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [
+                        const Color(0xFF4F46E5).withValues(alpha: 0.5),
+                        const Color(0xFF0F766E).withValues(alpha: 0.4),
+                      ],
+                    ),
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              _buildPipelineStageNode(
+                step: '02',
+                label: 'PICO',
+                icon: Icons.schema_outlined,
+                accent: const Color(0xFF0F766E),
+              ),
+              Expanded(
+                child: Container(
+                  height: 2,
+                  margin: const EdgeInsets.symmetric(horizontal: 6),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [
+                        const Color(0xFF0F766E).withValues(alpha: 0.4),
+                        const Color(0xFF059669).withValues(alpha: 0.4),
+                      ],
+                    ),
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              _buildPipelineStageNode(
+                step: '08',
+                label: 'Paper',
+                icon: Icons.article_outlined,
+                accent: const Color(0xFF059669),
+              ),
+            ],
+          ),
+          const SizedBox(height: 22),
+          Text(
+            'Start Your First Study',
+            style: GoogleFonts.plusJakartaSans(
+              fontSize: 17,
+              fontWeight: FontWeight.w800,
+              color: AppTheme.primaryNavy,
+              letterSpacing: -0.3,
+            ),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'Frame a clinical observation and move cleanly from PICO to manuscript.',
+            textAlign: TextAlign.center,
+            style: GoogleFonts.inter(
+              fontSize: 12.2,
+              color: AppTheme.textSecondary,
+              height: 1.45,
+            ),
+          ),
+          const SizedBox(height: 18),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+            decoration: BoxDecoration(
+              color: const Color(0xFF0F172A).withValues(alpha: 0.05),
+              borderRadius: BorderRadius.circular(30),
+              border: Border.all(color: const Color(0xFFE2E8F0)),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 20,
+                  height: 20,
+                  decoration: const BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: LinearGradient(
+                      colors: [Color(0xFF2563EB), Color(0xFF0D9488)],
+                    ),
+                  ),
+                  child: const Icon(
+                    Icons.add_rounded,
+                    size: 13,
+                    color: Colors.white,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    'Tap + below to begin Stage 01',
+                    style: GoogleFonts.inter(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w600,
+                      color: AppTheme.primaryNavy,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildKpiMetrics(UserRole role, AppState state) {
-    if (role == UserRole.researcher) {
-      final activeCount = state.projects.length;
-      final picoCount = state.projects.where((p) => p.pico.isComplete || p.pico.isConfirmed).length;
-      final picoPercent = state.projects.isEmpty ? 0 : ((picoCount / state.projects.length) * 100).toInt();
-      final pairedCount = state.projects.where((p) => p.assignedSpecialist != null).length;
-
-      return Row(
-        children: [
-          _buildKpiCard('$activeCount Active', 'Studies in Draft', Icons.science_outlined, AppTheme.researcherColor),
-          const SizedBox(width: 10),
-          _buildKpiCard('$picoPercent% Complete', 'PICO Formulated', Icons.schema_outlined, AppTheme.accentTeal),
-          const SizedBox(width: 10),
-          _buildKpiCard('$pairedCount Paired', 'Specialist Guide', Icons.handshake_outlined, AppTheme.doctorColor),
-        ],
-      );
-    } else {
-      final pendingCount = state.projects.where((p) => p.assignedSpecialist == null || p.specialistRequest?.status == RequestStatus.pending).length;
-      final inReviewCount = state.projects.where((p) => p.currentStage == ProjectStage.protocolReview || p.protocolVersions.any((v) => v.status == ProtocolStatus.inReview)).length;
-      final mentorshipsCount = state.projects.where((p) => p.assignedSpecialist != null).length;
-
-      return Row(
-        children: [
-          _buildKpiCard('$pendingCount Pending', 'Collab Requests', Icons.mark_email_unread_outlined, AppTheme.warningOrange),
-          const SizedBox(width: 10),
-          _buildKpiCard('$inReviewCount In Review', 'Protocol Drafts', Icons.assignment_turned_in_outlined, AppTheme.doctorColor),
-          const SizedBox(width: 10),
-          _buildKpiCard('$mentorshipsCount Studies', 'Active Mentorships', Icons.groups_outlined, AppTheme.accentCyan),
-        ],
-      );
-    }
-  }
-
-  Widget _buildKpiCard(String value, String label, IconData icon, Color color) {
-    return Expanded(
-      child: Card(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(icon, size: 20, color: color),
-              const SizedBox(height: 8),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  value,
-                  style: GoogleFonts.plusJakartaSans(fontSize: 14, fontWeight: FontWeight.w800, color: AppTheme.primaryNavy),
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                label,
-                style: const TextStyle(fontSize: 10.5, color: AppTheme.textSecondary),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ],
-          ),
+  Widget _buildPipelineStageNode({
+    required String step,
+    required String label,
+    required IconData icon,
+    required Color accent,
+    bool highlighted = false,
+  }) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      decoration: BoxDecoration(
+        color: highlighted ? accent.withValues(alpha: 0.10) : Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: highlighted
+              ? accent.withValues(alpha: 0.45)
+              : const Color(0xFFE2E8F0),
+          width: highlighted ? 1.3 : 1,
         ),
+        boxShadow: highlighted
+            ? [
+                BoxShadow(
+                  color: accent.withValues(alpha: 0.12),
+                  blurRadius: 10,
+                  offset: const Offset(0, 3),
+                ),
+              ]
+            : null,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 17, color: accent),
+          const SizedBox(height: 4),
+          Text(
+            '$step · $label',
+            style: GoogleFonts.inter(
+              fontSize: 10.5,
+              fontWeight: FontWeight.w700,
+              color: AppTheme.primaryNavy,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -1910,16 +2893,32 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   color: AppTheme.doctorColor.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: const Icon(Icons.mark_email_read_rounded, color: AppTheme.doctorColor, size: 20),
+                child: const Icon(
+                  Icons.mark_email_read_rounded,
+                  color: AppTheme.doctorColor,
+                  size: 20,
+                ),
               ),
               const SizedBox(width: 12),
               const Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Doctor Collaboration Inbox Clean', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+                    Text(
+                      'Doctor Collaboration Inbox Clean',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                     SizedBox(height: 2),
-                    Text('No pending mentorship proposals at this time.', style: TextStyle(fontSize: 11.5, color: AppTheme.textSecondary)),
+                    Text(
+                      'No pending mentorship proposals at this time.',
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        color: AppTheme.textSecondary,
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -1930,11 +2929,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     }
 
     // Find projects awaiting specialist mentorship or pending request
-    final pendingProjects = state.projects.where((p) =>
-      p.assignedSpecialist == null || p.specialistRequest?.status == RequestStatus.pending
-    ).toList();
+    final pendingProjects = state.projects
+        .where(
+          (p) =>
+              p.assignedSpecialist == null ||
+              p.specialistRequest?.status == RequestStatus.pending,
+        )
+        .toList();
 
-    final activeStudy = pendingProjects.isNotEmpty ? pendingProjects.first : state.projects.first;
+    final activeStudy = pendingProjects.isNotEmpty
+        ? pendingProjects.first
+        : state.projects.first;
     final isUnassigned = activeStudy.assignedSpecialist == null;
 
     return Card(
@@ -1950,14 +2955,22 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           children: [
             Row(
               children: [
-                const Icon(Icons.notifications_active_rounded, color: AppTheme.doctorColor, size: 18),
+                const Icon(
+                  Icons.notifications_active_rounded,
+                  color: AppTheme.doctorColor,
+                  size: 18,
+                ),
                 const SizedBox(width: 8),
                 Flexible(
                   child: Text(
                     isUnassigned
                         ? 'NEW RESEARCH PROPOSAL • DOCTOR INBOX'
                         : 'PRIORITY ACTION: COLLABORATION INBOX',
-                    style: GoogleFonts.inter(fontSize: 11, fontWeight: FontWeight.w800, color: AppTheme.doctorColor),
+                    style: GoogleFonts.inter(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w800,
+                      color: AppTheme.doctorColor,
+                    ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -1965,14 +2978,21 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 if (pendingProjects.isNotEmpty) ...[
                   const SizedBox(width: 8),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 2,
+                    ),
                     decoration: BoxDecoration(
                       color: AppTheme.doctorColor,
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Text(
                       '${pendingProjects.length} Pending',
-                      style: const TextStyle(fontSize: 9, fontWeight: FontWeight.w800, color: Colors.white),
+                      style: const TextStyle(
+                        fontSize: 9,
+                        fontWeight: FontWeight.w800,
+                        color: Colors.white,
+                      ),
                     ),
                   ),
                 ],
@@ -1983,50 +3003,24 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               isUnassigned
                   ? '${activeStudy.ownerName} posted: "${activeStudy.title}"'
                   : '${activeStudy.ownerName} requested your mentorship for: "${activeStudy.title}"',
-              style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700),
+              style: const TextStyle(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w700,
+              ),
             ),
             const SizedBox(height: 4),
             Text(
               activeStudy.observationText.isNotEmpty
                   ? 'Clinical Puzzle: ${activeStudy.observationText}'
                   : 'PICO question pre-assembled in ${activeStudy.clinicalArea} for specialist review.',
-              style: const TextStyle(fontSize: 11.5, color: AppTheme.textSecondary),
+              style: const TextStyle(
+                fontSize: 11.5,
+                color: AppTheme.textSecondary,
+              ),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
             ),
-            const SizedBox(height: 8),
-
-            // PICO Framework Snapshot
-            Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.8),
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: const Color(0xFF6EE7B7)),
-              ),
-              child: Column(
-                children: [
-                  _buildPicoCompactRow(
-                    'P (Population)',
-                    activeStudy.pico.population.isNotEmpty ? activeStudy.pico.population : 'Cohort in ${activeStudy.clinicalArea}',
-                    const Color(0xFF0284C7),
-                  ),
-                  const SizedBox(height: 3),
-                  _buildPicoCompactRow(
-                    'I (Intervention)',
-                    activeStudy.pico.intervention.isNotEmpty ? activeStudy.pico.intervention : 'Investigational therapy under study',
-                    const Color(0xFF0F766E),
-                  ),
-                  const SizedBox(height: 3),
-                  _buildPicoCompactRow(
-                    'O (Outcome)',
-                    activeStudy.pico.outcome.isNotEmpty ? activeStudy.pico.outcome : 'Target efficacy endpoints',
-                    const Color(0xFF10B981),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 10),
             Wrap(
               spacing: 8,
               runSpacing: 8,
@@ -2035,13 +3029,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 ElevatedButton.icon(
                   onPressed: () => _showDoctorProposalDetailsModal(activeStudy),
                   icon: const Icon(Icons.visibility_rounded, size: 14),
-                  label: Text(
-                    isUnassigned ? 'Review Full PICO & Launch Detail' : 'Inspect Study Launch Dossier',
-                    style: const TextStyle(fontSize: 11.5),
+                  label: const Text(
+                    'Details',
+                    style: TextStyle(fontSize: 11.5),
                   ),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppTheme.primaryNavy,
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 8,
+                    ),
                   ),
                 ),
 
@@ -2049,107 +3046,33 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 if (isUnassigned)
                   ElevatedButton.icon(
                     onPressed: () {
-                      ref.read(appStateProvider.notifier).acceptMentorship(activeStudy.id);
+                      ref
+                          .read(appStateProvider.notifier)
+                          .acceptMentorship(activeStudy.id);
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
-                          content: Text('Accepted mentorship for "${activeStudy.title}". Workspace ready!'),
-                          behavior: SnackBarBehavior.floating,
+                          content: Text(
+                            'Accepted mentorship for "${activeStudy.title}".',
+                          ),
+                          behavior: SnackBarBehavior.fixed,
                         ),
                       );
                       _openProject(activeStudy.id);
                     },
                     icon: const Icon(Icons.handshake_rounded, size: 15),
-                    label: const Text('Accept Mentorship & Co-Author', style: TextStyle(fontSize: 11.5)),
+                    label: const Text(
+                      'Accept & Join',
+                      style: TextStyle(fontSize: 11.5),
+                    ),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppTheme.doctorColor,
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 8,
+                      ),
                     ),
                   ),
               ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildResearcherPriorityAction(AppState state) {
-    if (state.projects.isEmpty) {
-      return Card(
-        color: const Color(0xFFEFF6FF),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-          side: const BorderSide(color: Color(0xFF93C5FD)),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Row(
-            children: [
-              const Icon(Icons.lightbulb_rounded, color: AppTheme.researcherColor, size: 24),
-              const SizedBox(width: 12),
-              const Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Ready to Start Stage 01', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
-                    SizedBox(height: 2),
-                    Text('Document your clinical observation to begin Stage 01 question framing.', style: TextStyle(fontSize: 11.5, color: AppTheme.textSecondary)),
-                  ],
-                ),
-              ),
-              ElevatedButton(
-                onPressed: _showNewProjectDialog,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppTheme.primaryNavy,
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                ),
-                child: const Text('Start +', style: TextStyle(fontSize: 11.5)),
-              ),
-            ],
-          ),
-        ),
-      );
-    }
-
-    final seed = state.projects.first;
-
-    return Card(
-      color: const Color(0xFFEFF6FF),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: const BorderSide(color: Color(0xFF93C5FD)),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Row(
-          children: [
-            const Icon(Icons.lightbulb_rounded, color: AppTheme.researcherColor, size: 24),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Active Study: ${seed.title}',
-                    style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    'Stage ${seed.currentStage.stepNumber} of 8: ${seed.currentStage.title}',
-                    style: const TextStyle(fontSize: 11.5, color: AppTheme.textSecondary),
-                  ),
-                ],
-              ),
-            ),
-            ElevatedButton(
-              onPressed: () => _openProject(seed.id),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppTheme.primaryNavy,
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              ),
-              child: const Text('Resume →', style: TextStyle(fontSize: 11.5)),
             ),
           ],
         ),
@@ -2158,188 +3081,319 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   Widget _buildProjectCard(ResearchProject project, UserRole role) {
-    final stageProgress = project.currentStage.stepNumber / 8.0;
+    final currentStep = project.currentStage.stepNumber;
+    final stagePercent = ((currentStep / 8.0) * 100).toInt();
+    final hasMentor = project.assignedSpecialist != null;
+    final hasPendingInvite =
+        project.specialistRequest?.status == RequestStatus.pending;
 
-    return Card(
-      margin: const EdgeInsets.only(bottom: 12),
-      child: InkWell(
-        onTap: () => _openProject(project.id),
-        borderRadius: BorderRadius.circular(12),
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Expanded(
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                      decoration: BoxDecoration(
-                        color: AppTheme.primaryNavy.withValues(alpha: 0.08),
-                        borderRadius: BorderRadius.circular(6),
+    final Color statusColor = hasMentor
+        ? AppTheme.doctorColor
+        : (hasPendingInvite ? AppTheme.accentTeal : const Color(0xFFD97706));
+    final String statusText = hasMentor
+        ? 'Mentor: ${project.assignedSpecialist!.name}'
+        : (hasPendingInvite
+              ? 'Invite Pending · ${project.specialistRequest!.specialistName}'
+              : 'Awaiting Specialist Guide');
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: const Color(0xFFE2E8F0), width: 1),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF0F172A).withValues(alpha: 0.045),
+            blurRadius: 16,
+            offset: const Offset(0, 5),
+          ),
+        ],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(18),
+        child: InkWell(
+          onTap: () => _openProject(project.id),
+          borderRadius: BorderRadius.circular(18),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Top Meta Row: Compact Stage Pill + Specialty + Date
+                Row(
+                  children: [
+                    Flexible(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 9,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFEEF2FF),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              width: 5.5,
+                              height: 5.5,
+                              decoration: const BoxDecoration(
+                                color: Color(0xFF4F46E5),
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            Flexible(
+                              child: Text(
+                                'STAGE 0$currentStep · ${project.currentStage.title.toUpperCase()}',
+                                style: GoogleFonts.inter(
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w800,
+                                  color: const Color(0xFF4F46E5),
+                                  letterSpacing: 0.5,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
+                    ),
+                    const SizedBox(width: 10),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.schedule_rounded,
+                          size: 12,
+                          color: Color(0xFF94A3B8),
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          DateFormat('dd MMM').format(project.lastUpdated),
+                          style: GoogleFonts.inter(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w500,
+                            color: const Color(0xFF94A3B8),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+
+                // Study Title
+                Text(
+                  project.title,
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                    color: AppTheme.primaryNavy,
+                    letterSpacing: -0.3,
+                  ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(height: 5),
+
+                // Clinical Specialty Tag
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Icons.local_hospital_outlined,
+                      size: 13.5,
+                      color: Color(0xFF0D9488),
+                    ),
+                    const SizedBox(width: 5),
+                    Flexible(
                       child: Text(
-                        'STAGE ${project.currentStage.stepNumber} • ${project.currentStage.title.toUpperCase()}',
-                        style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: AppTheme.primaryNavy),
+                        project.clinicalArea,
+                        style: GoogleFonts.inter(
+                          fontSize: 12,
+                          color: const Color(0xFF0D9488),
+                          fontWeight: FontWeight.w600,
+                        ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    DateFormat('dd MMM').format(project.lastUpdated),
-                    style: const TextStyle(fontSize: 11, color: AppTheme.textMuted),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 10),
-              Text(
-                project.title,
-                style: GoogleFonts.plusJakartaSans(fontSize: 14, fontWeight: FontWeight.w700),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                project.clinicalArea,
-                style: const TextStyle(fontSize: 11.5, color: AppTheme.accentCyan, fontWeight: FontWeight.w500),
-              ),
-              if (role == UserRole.specialist && project.assignedSpecialist == null) ...[
-                const SizedBox(height: 8),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                  decoration: BoxDecoration(
-                    color: AppTheme.bgSurface,
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: AppTheme.borderSubtle),
-                  ),
-                  child: Column(
-                    children: [
-                      _buildPicoCompactRow(
-                        'P (Cohort)',
-                        project.pico.population.isNotEmpty ? project.pico.population : 'Cohort in ${project.clinicalArea}',
-                        const Color(0xFF0284C7),
-                      ),
-                      const SizedBox(height: 3),
-                      _buildPicoCompactRow(
-                        'I (Protocol)',
-                        project.pico.intervention.isNotEmpty ? project.pico.intervention : 'Investigational clinical intervention',
-                        const Color(0xFF0F766E),
-                      ),
-                      const SizedBox(height: 3),
-                      _buildPicoCompactRow(
-                        'O (Outcome)',
-                        project.pico.outcome.isNotEmpty ? project.pico.outcome : 'Primary clinical endpoints',
-                        const Color(0xFF10B981),
-                      ),
-                    ],
-                  ),
+                  ],
                 ),
-              ],
-              const SizedBox(height: 10),
-              // Progress Bar
-              Row(
-                children: [
-                  Expanded(
-                    child: LinearProgressIndicator(
-                      value: stageProgress,
-                      backgroundColor: AppTheme.bgSurface,
-                      valueColor: const AlwaysStoppedAnimation<Color>(AppTheme.accentTeal),
-                      minHeight: 6,
-                      borderRadius: BorderRadius.circular(3),
+                const SizedBox(height: 14),
+
+                // 8-Segment Clinical Pipeline Progress
+                Row(
+                  children: [
+                    Expanded(
+                      child: Row(
+                        children: List.generate(8, (idx) {
+                          final isCompleted = idx < currentStep;
+                          final isCurrent = idx == currentStep - 1;
+                          return Expanded(
+                            child: Container(
+                              height: 5.5,
+                              margin: EdgeInsets.only(right: idx == 7 ? 0 : 4),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(3),
+                                gradient: isCompleted
+                                    ? LinearGradient(
+                                        colors: isCurrent
+                                            ? const [
+                                                Color(0xFF0D9488),
+                                                Color(0xFF4F46E5),
+                                              ]
+                                            : const [
+                                                Color(0xFF0D9488),
+                                                Color(0xFF14B8A6),
+                                              ],
+                                      )
+                                    : null,
+                                color: isCompleted
+                                    ? null
+                                    : const Color(0xFFEEF2F6),
+                              ),
+                            ),
+                          );
+                        }),
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 10),
-                  Text(
-                    '${(stageProgress * 100).toInt()}%',
-                    style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppTheme.textSecondary),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Wrap(
-                alignment: WrapAlignment.spaceBetween,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: 8,
-                runSpacing: 6,
-                children: [
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      CircleAvatar(
-                        radius: 12,
-                        backgroundColor: project.assignedSpecialist != null
-                            ? AppTheme.doctorColor.withValues(alpha: 0.15)
-                            : Colors.amber.withValues(alpha: 0.2),
+                    const SizedBox(width: 10),
+                    Text(
+                      '$stagePercent%',
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w800,
+                        color: AppTheme.primaryNavy,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                const Divider(height: 1, color: Color(0xFFF1F5F9)),
+                const SizedBox(height: 12),
+
+                // Footer Row: Mentor Status + Action CTA
+                Row(
+                  children: [
+                    Expanded(
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 26,
+                            height: 26,
+                            decoration: BoxDecoration(
+                              color: statusColor.withValues(alpha: 0.12),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            alignment: Alignment.center,
+                            child: hasMentor
+                                ? Text(
+                                    project
+                                            .assignedSpecialist
+                                            ?.avatarInitials ??
+                                        'MD',
+                                    style: GoogleFonts.plusJakartaSans(
+                                      fontSize: 9.5,
+                                      fontWeight: FontWeight.w800,
+                                      color: statusColor,
+                                    ),
+                                  )
+                                : Icon(
+                                    hasPendingInvite
+                                        ? Icons.hourglass_top_rounded
+                                        : Icons.person_search_rounded,
+                                    size: 14,
+                                    color: statusColor,
+                                  ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              statusText,
+                              style: GoogleFonts.inter(
+                                fontSize: 11.5,
+                                fontWeight: hasMentor
+                                    ? FontWeight.w600
+                                    : FontWeight.w700,
+                                color: hasMentor
+                                    ? AppTheme.textSecondary
+                                    : statusColor,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    if (role == UserRole.specialist && !hasMentor) ...[
+                      TextButton(
+                        onPressed: () =>
+                            _showDoctorProposalDetailsModal(project),
+                        style: TextButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 6,
+                          ),
+                          minimumSize: Size.zero,
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          foregroundColor: AppTheme.doctorColor,
+                        ),
                         child: Text(
-                          project.assignedSpecialist != null
-                              ? (project.assignedSpecialist?.avatarInitials ?? 'SL')
-                              : '?',
-                          style: TextStyle(
-                            fontSize: 9,
+                          'Details',
+                          style: GoogleFonts.inter(
+                            fontSize: 11.5,
                             fontWeight: FontWeight.w700,
-                            color: project.assignedSpecialist != null ? AppTheme.doctorColor : Colors.amber.shade800,
                           ),
                         ),
                       ),
                       const SizedBox(width: 6),
-                      ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 150),
-                        child: Text(
-                          project.assignedSpecialist != null
-                              ? 'Mentor: ${project.assignedSpecialist!.name}'
-                              : (project.specialistRequest?.status == RequestStatus.pending
-                                  ? 'Invite Pending: ${project.specialistRequest!.specialistName}'
-                                  : 'Awaiting Specialist Guide'),
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: project.assignedSpecialist == null ? FontWeight.w700 : FontWeight.normal,
-                            color: project.assignedSpecialist != null
-                                ? AppTheme.textSecondary
-                                : (project.specialistRequest?.status == RequestStatus.pending
-                                    ? AppTheme.accentTeal
-                                    : Colors.amber.shade900),
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
                     ],
-                  ),
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (role == UserRole.specialist && project.assignedSpecialist == null) ...[
-                        TextButton.icon(
-                          onPressed: () => _showDoctorProposalDetailsModal(project),
-                          icon: const Icon(Icons.info_outline_rounded, size: 13),
-                          style: TextButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                            foregroundColor: AppTheme.doctorColor,
-                          ),
-                          label: const Text('PICO Details', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
-                        ),
-                        const SizedBox(width: 4),
-                      ],
-                      Text(
-                        'Open Workspace',
-                        style: GoogleFonts.inter(fontSize: 11.5, fontWeight: FontWeight.w700, color: AppTheme.primaryNavy),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 6,
                       ),
-                      const SizedBox(width: 4),
-                      const Icon(Icons.arrow_forward_rounded, size: 14, color: AppTheme.primaryNavy),
-                    ],
-                  ),
-                ],
-              ),
-            ],
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF0F172A),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            'Open',
+                            style: GoogleFonts.inter(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white,
+                            ),
+                          ),
+                          const SizedBox(width: 4),
+                          const Icon(
+                            Icons.arrow_forward_rounded,
+                            size: 13,
+                            color: Colors.white,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),
     );
   }
-
-
 
   Widget _buildClinicalToolkit() {
     return Column(
@@ -2347,12 +3401,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       children: [
         Row(
           children: [
-            const Icon(Icons.medical_information_outlined, size: 18, color: AppTheme.primaryNavy),
+            const Icon(
+              Icons.medical_information_outlined,
+              size: 18,
+              color: AppTheme.primaryNavy,
+            ),
             const SizedBox(width: 8),
             Flexible(
               child: Text(
                 'Clinical Research Toolkit',
-                style: GoogleFonts.plusJakartaSans(fontSize: 15, fontWeight: FontWeight.w700),
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -2373,7 +3434,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     color: Colors.blue.shade700,
                     onTap: () {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('PubMed integration active. Available in Stage 02 PICO workspace.')),
+                        const SnackBar(
+                          content: Text(
+                            'PubMed integration active. Available in Stage 02 PICO workspace.',
+                          ),
+                        ),
                       );
                     },
                   ),
@@ -2385,7 +3450,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     color: Colors.teal.shade700,
                     onTap: () {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Statistical calculator active. Available in Stage 05 Study Plan.')),
+                        const SnackBar(
+                          content: Text(
+                            'Statistical calculator active. Available in Stage 05 Study Plan.',
+                          ),
+                        ),
                       );
                     },
                   ),
@@ -2402,7 +3471,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     color: Colors.blue.shade700,
                     onTap: () {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('PubMed integration active. Available in Stage 02 PICO workspace.')),
+                        const SnackBar(
+                          content: Text(
+                            'PubMed integration active. Available in Stage 02 PICO workspace.',
+                          ),
+                        ),
                       );
                     },
                   ),
@@ -2416,7 +3489,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     color: Colors.teal.shade700,
                     onTap: () {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Statistical calculator active. Available in Stage 05 Study Plan.')),
+                        const SnackBar(
+                          content: Text(
+                            'Statistical calculator active. Available in Stage 05 Study Plan.',
+                          ),
+                        ),
                       );
                     },
                   ),
@@ -2447,9 +3524,21 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             children: [
               Icon(icon, size: 22, color: color),
               const SizedBox(height: 8),
-              Text(title, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
+              Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
               const SizedBox(height: 2),
-              Text(subtitle, style: const TextStyle(fontSize: 10.5, color: AppTheme.textSecondary)),
+              Text(
+                subtitle,
+                style: const TextStyle(
+                  fontSize: 10.5,
+                  color: AppTheme.textSecondary,
+                ),
+              ),
             ],
           ),
         ),

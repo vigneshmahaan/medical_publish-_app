@@ -15,7 +15,12 @@ class RoleHeaderBar extends ConsumerWidget {
     this.isInsideWorkspace = true,
   });
 
-  void _showNotificationsSheet(BuildContext context, WidgetRef ref, AppState state) {
+  static void showNotificationsSheet(
+    BuildContext context,
+    WidgetRef ref,
+    AppState state, {
+    bool isInsideWorkspace = false,
+  }) {
     final role = state.activeRole;
     final projects = state.projects;
 
@@ -165,7 +170,7 @@ class RoleHeaderBar extends ConsumerWidget {
                           const SnackBar(
                             content: Text('All notifications marked as read.'),
                             duration: Duration(seconds: 1),
-                            behavior: SnackBarBehavior.floating,
+                             behavior: SnackBarBehavior.fixed,
                           ),
                         );
                       },
@@ -270,50 +275,314 @@ class RoleHeaderBar extends ConsumerWidget {
     );
   }
 
+  /// Editorial ClinResearch mark + wordmark shared across dark hero & light bars.
+  static Widget buildBrandRow({bool darkSurface = false}) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 34,
+          height: 34,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(10),
+            gradient: darkSurface
+                ? LinearGradient(
+                    colors: [
+                      Colors.white.withValues(alpha: 0.22),
+                      Colors.white.withValues(alpha: 0.08),
+                    ],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  )
+                : const LinearGradient(
+                    colors: [Color(0xFF0F172A), Color(0xFF4F46E5), Color(0xFF0F766E)],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+            border: darkSurface
+                ? Border.all(color: Colors.white.withValues(alpha: 0.22), width: 1)
+                : null,
+            boxShadow: darkSurface
+                ? null
+                : [
+                    BoxShadow(
+                      color: const Color(0xFF4F46E5).withValues(alpha: 0.22),
+                      blurRadius: 10,
+                      offset: const Offset(0, 3),
+                    ),
+                  ],
+          ),
+          child: const Icon(
+            Icons.monitor_heart_rounded,
+            color: Colors.white,
+            size: 18,
+          ),
+        ),
+        const SizedBox(width: 10),
+        RichText(
+          text: TextSpan(
+            style: GoogleFonts.plusJakartaSans(
+              fontSize: 16.5,
+              fontWeight: FontWeight.w800,
+              letterSpacing: -0.4,
+            ),
+            children: [
+              TextSpan(
+                text: 'Clin',
+                style: TextStyle(
+                  color: darkSurface ? Colors.white : AppTheme.primaryNavy,
+                ),
+              ),
+              TextSpan(
+                text: 'Research',
+                style: TextStyle(
+                  color: darkSurface ? const Color(0xFFA5B4FC) : const Color(0xFF7C3AED),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// Frosted or light notification circle button with unread badge.
+  static Widget buildNotificationButton({
+    required BuildContext context,
+    required WidgetRef ref,
+    required AppState state,
+    required int unreadCount,
+    bool darkSurface = false,
+    bool isInsideWorkspace = false,
+  }) {
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Material(
+          color: darkSurface
+              ? Colors.white.withValues(alpha: 0.12)
+              : const Color(0xFFF8FAFC),
+          shape: const CircleBorder(),
+          child: InkWell(
+            customBorder: const CircleBorder(),
+            onTap: () => showNotificationsSheet(
+              context,
+              ref,
+              state,
+              isInsideWorkspace: isInsideWorkspace,
+            ),
+            child: Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: darkSurface
+                      ? Colors.white.withValues(alpha: 0.20)
+                      : const Color(0xFFE2E8F0),
+                ),
+              ),
+              child: Icon(
+                Icons.notifications_none_rounded,
+                color: darkSurface ? Colors.white : AppTheme.primaryNavy,
+                size: 19,
+              ),
+            ),
+          ),
+        ),
+        if (unreadCount > 0)
+          Positioned(
+            right: -1,
+            top: -1,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 4.5, vertical: 1.5),
+              decoration: BoxDecoration(
+                color: const Color(0xFFEF4444),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(
+                  color: darkSurface ? const Color(0xFF0F172A) : Colors.white,
+                  width: 1.5,
+                ),
+              ),
+              constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
+              child: Text(
+                '$unreadCount',
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 8.5,
+                  fontWeight: FontWeight.w800,
+                ),
+                textAlign: TextAlign.center,
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
+  /// User avatar dropdown menu for Cloud Sync and Sign Out.
+  static Widget buildAccountMenuButton({
+    required BuildContext context,
+    required WidgetRef ref,
+    required UserProfile currentUser,
+    required Color roleColor,
+    bool darkSurface = false,
+  }) {
+    return PopupMenuButton<String>(
+      tooltip: 'Account Menu',
+      offset: const Offset(0, 46),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      color: Colors.white,
+      elevation: 8,
+      onSelected: (value) {
+        if (value == 'sync') {
+          ref.read(appStateProvider.notifier).refreshFromNeonDb();
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Synchronized with cloud database.'),
+              duration: Duration(seconds: 2),
+              behavior: SnackBarBehavior.fixed,
+            ),
+          );
+        } else if (value == 'logout') {
+          Navigator.of(context).pushAndRemoveUntil(
+            MaterialPageRoute(builder: (context) => const LoginScreen()),
+            (route) => false,
+          );
+        }
+      },
+      itemBuilder: (ctx) => [
+        PopupMenuItem<String>(
+          enabled: false,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                currentUser.name,
+                style: GoogleFonts.plusJakartaSans(
+                  fontWeight: FontWeight.w700,
+                  fontSize: 13,
+                  color: AppTheme.primaryNavy,
+                ),
+              ),
+              Text(
+                currentUser.email,
+                style: GoogleFonts.inter(fontSize: 11, color: AppTheme.textSecondary),
+              ),
+            ],
+          ),
+        ),
+        const PopupMenuDivider(),
+        const PopupMenuItem<String>(
+          value: 'sync',
+          child: Row(
+            children: [
+              Icon(Icons.cloud_sync_rounded, size: 17, color: AppTheme.accentCyan),
+              SizedBox(width: 10),
+              Text('Sync Data', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+            ],
+          ),
+        ),
+        const PopupMenuItem<String>(
+          value: 'logout',
+          child: Row(
+            children: [
+              Icon(Icons.logout_rounded, size: 17, color: AppTheme.errorRed),
+              SizedBox(width: 10),
+              Text('Sign Out', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppTheme.errorRed)),
+            ],
+          ),
+        ),
+      ],
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Container(
+            width: 38,
+            height: 38,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: LinearGradient(
+                colors: darkSurface
+                    ? [Colors.white.withValues(alpha: 0.25), roleColor.withValues(alpha: 0.85)]
+                    : [AppTheme.primaryNavy, roleColor],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              border: Border.all(
+                color: darkSurface
+                    ? Colors.white.withValues(alpha: 0.35)
+                    : const Color(0xFFE2E8F0),
+                width: 1.5,
+              ),
+            ),
+            alignment: Alignment.center,
+            child: Text(
+              currentUser.avatarInitials,
+              style: GoogleFonts.plusJakartaSans(
+                color: Colors.white,
+                fontSize: 12.5,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ),
+          if (currentUser.isVerified)
+            Positioned(
+              right: -1,
+              bottom: -1,
+              child: Container(
+                width: 12,
+                height: 12,
+                decoration: BoxDecoration(
+                  color: AppTheme.doctorColor,
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: darkSurface ? const Color(0xFF0F172A) : Colors.white,
+                    width: 1.8,
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(appStateProvider);
     final currentRole = state.activeRole;
     final currentUser = state.currentUser;
 
-    Color roleColor;
-    String roleLabel;
+    final Color roleColor = currentRole == UserRole.specialist
+        ? AppTheme.doctorColor
+        : AppTheme.researcherColor;
+    final Color roleBg = currentRole == UserRole.specialist
+        ? const Color(0xFFECFDF5)
+        : const Color(0xFFEFF6FF);
+    final String roleLabel = currentRole == UserRole.specialist
+        ? 'Specialist'
+        : 'Researcher';
 
-    switch (currentRole) {
-      case UserRole.researcher:
-        roleColor = AppTheme.researcherColor;
-        roleLabel = 'RESEARCHER PORTAL';
-        break;
-      case UserRole.specialist:
-      default:
-        roleColor = AppTheme.doctorColor;
-        roleLabel = 'DOCTOR PORTAL';
-        break;
-    }
-
-    // Dynamic notification count based on role and unassigned studies
     final unreadCount = currentRole == UserRole.specialist
         ? state.projects.where((p) => p.assignedSpecialist == null).length
-        : state.projects.where((p) => p.specialistRequest?.status == RequestStatus.pending || p.assignedSpecialist != null).length;
+        : state.projects
+            .where((p) =>
+                p.specialistRequest?.status == RequestStatus.pending ||
+                p.assignedSpecialist != null)
+            .length;
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF081028), Color(0xFF0F1D3D)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        border: Border(
-          bottom: BorderSide(
-            color: roleColor.withValues(alpha: 0.6),
-            width: 2.0,
-          ),
+        color: Colors.white,
+        border: const Border(
+          bottom: BorderSide(color: Color(0xFFE2E8F0), width: 1),
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.25),
-            blurRadius: 10,
+            color: const Color(0xFF0F172A).withValues(alpha: 0.04),
+            blurRadius: 12,
             offset: const Offset(0, 3),
           ),
         ],
@@ -322,92 +591,95 @@ class RoleHeaderBar extends ConsumerWidget {
         bottom: false,
         child: Row(
           children: [
-            // Home Navigation Button if inside workspace
+            // Leading Back Button (Workspace) or Editorial Brand Squircle
             if (isInsideWorkspace) ...[
-              Container(
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.08),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: IconButton(
-                  icon: const Icon(Icons.arrow_back_rounded, color: Colors.white, size: 19),
-                  tooltip: 'Back to Home Dashboard',
-                  padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
-                  onPressed: () {
-                    Navigator.of(context).pop();
-                  },
-                ),
-              ),
-              const SizedBox(width: 8),
-            ] else ...[
-              // App Branding Icon with pulse ring
-              Container(
-                padding: const EdgeInsets.all(6),
-                decoration: BoxDecoration(
-                  color: roleColor.withValues(alpha: 0.15),
-                  shape: BoxShape.circle,
-                  border: Border.all(color: roleColor.withValues(alpha: 0.4), width: 1.2),
-                ),
-                child: const Icon(
-                  Icons.biotech_rounded,
-                  color: Colors.cyanAccent,
-                  size: 18,
+              Material(
+                color: const Color(0xFFF1F5F9),
+                shape: const CircleBorder(),
+                child: InkWell(
+                  customBorder: const CircleBorder(),
+                  onTap: () => Navigator.of(context).pop(),
+                  child: Container(
+                    width: 38,
+                    height: 38,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(color: const Color(0xFFE2E8F0)),
+                    ),
+                    child: const Icon(
+                      Icons.arrow_back_rounded,
+                      color: AppTheme.primaryNavy,
+                      size: 19,
+                    ),
+                  ),
                 ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 12),
             ],
 
-            // Title & Institution
+            // Brand + Role Chip + User Subtitle
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerLeft,
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Text(
-                          'ClinResearch',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w800,
-                            fontSize: 13.5,
-                            letterSpacing: -0.2,
+                  Row(
+                    children: [
+                      Flexible(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              buildBrandRow(),
+                              const SizedBox(width: 8),
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2.5),
+                                decoration: BoxDecoration(
+                                  color: roleBg,
+                                  borderRadius: BorderRadius.circular(20),
+                                  border: Border.all(
+                                    color: roleColor.withValues(alpha: 0.28),
+                                    width: 0.9,
+                                  ),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Container(
+                                      width: 5.5,
+                                      height: 5.5,
+                                      decoration: BoxDecoration(
+                                        color: roleColor,
+                                        shape: BoxShape.circle,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 5),
+                                    Text(
+                                      roleLabel,
+                                      style: GoogleFonts.inter(
+                                        color: roleColor,
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                        const SizedBox(width: 6),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
-                          decoration: BoxDecoration(
-                            color: roleColor.withValues(alpha: 0.25),
-                            borderRadius: BorderRadius.circular(4),
-                            border: Border.all(color: roleColor, width: 0.8),
-                          ),
-                          child: Text(
-                            roleLabel,
-                            style: TextStyle(
-                              color: currentRole == UserRole.admin
-                                  ? const Color(0xFFD8B4FE)
-                                  : (currentRole == UserRole.researcher ? Colors.lightBlueAccent : Colors.tealAccent),
-                              fontSize: 8.5,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: 0.5,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    '${currentUser.name} • ${currentUser.institution}',
-                    style: const TextStyle(
-                      color: Colors.white70,
-                      fontSize: 10.5,
+                    '${currentUser.name} · ${currentUser.institution}',
+                    style: GoogleFonts.inter(
+                      color: AppTheme.textSecondary,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w500,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -415,69 +687,22 @@ class RoleHeaderBar extends ConsumerWidget {
                 ],
               ),
             ),
-            const SizedBox(width: 6),
+            const SizedBox(width: 8),
 
-            // Notification Action Button with Modern Unread Badge
-            Container(
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.08),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  IconButton(
-                    icon: const Icon(Icons.notifications_outlined, color: Colors.white, size: 19),
-                    tooltip: 'Clinical Notifications & Alerts',
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
-                    onPressed: () => _showNotificationsSheet(context, ref, state),
-                  ),
-                  if (unreadCount > 0)
-                    Positioned(
-                      right: 4,
-                      top: 4,
-                      child: Container(
-                        padding: const EdgeInsets.all(2),
-                        decoration: const BoxDecoration(
-                          color: Colors.redAccent,
-                          shape: BoxShape.circle,
-                        ),
-                        constraints: const BoxConstraints(minWidth: 14, minHeight: 14),
-                        child: Text(
-                          '$unreadCount',
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 8,
-                            fontWeight: FontWeight.w800,
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
-                      ),
-                    ),
-                ],
-              ),
+            buildNotificationButton(
+              context: context,
+              ref: ref,
+              state: state,
+              unreadCount: unreadCount,
+              isInsideWorkspace: isInsideWorkspace,
             ),
-            const SizedBox(width: 6),
+            const SizedBox(width: 8),
 
-            // Sign Out / Switch Account Button
-            Container(
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.08),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: IconButton(
-                icon: const Icon(Icons.logout_rounded, color: Colors.white70, size: 17),
-                tooltip: 'Sign Out / Switch Account',
-                padding: EdgeInsets.zero,
-                constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
-                onPressed: () {
-                  Navigator.of(context).pushAndRemoveUntil(
-                    MaterialPageRoute(builder: (context) => const LoginScreen()),
-                    (route) => false,
-                  );
-                },
-              ),
+            buildAccountMenuButton(
+              context: context,
+              ref: ref,
+              currentUser: currentUser,
+              roleColor: roleColor,
             ),
           ],
         ),

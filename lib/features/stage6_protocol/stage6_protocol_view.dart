@@ -86,7 +86,7 @@ class _Stage6ProtocolViewState extends ConsumerState<Stage6ProtocolView> {
                     content: Text(isApproval
                         ? 'Protocol Approved! Stage 07 (IEC Readiness) Unlocked.'
                         : 'Revisions Requested. New version branch created.'),
-                    behavior: SnackBarBehavior.floating,
+                    behavior: SnackBarBehavior.fixed,
                   ),
                 );
               },
@@ -132,42 +132,6 @@ class _Stage6ProtocolViewState extends ConsumerState<Stage6ProtocolView> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header Card
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(14),
-              child: Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: AppTheme.primaryNavy.withValues(alpha: 0.08),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: const Icon(Icons.verified_outlined, color: AppTheme.primaryNavy, size: 22),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          'Stage 06: Formal Protocol & Version Sign-Off',
-                          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
-                        ),
-                        Text(
-                          'Versioned protocol generated from Stage 05. Specialists review, suggest changes, or give formal sign-off.',
-                          style: const TextStyle(fontSize: 11.5, color: AppTheme.textSecondary),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 16),
-
           // Version & Status Bar
           Container(
             padding: const EdgeInsets.all(12),
@@ -322,12 +286,12 @@ class _Stage6ProtocolViewState extends ConsumerState<Stage6ProtocolView> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const Text(
-                          'Awaiting Specialist Protocol Sign-Off',
+                          'Awaiting Specialist Review',
                           style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: Color(0xFF1E3A8A)),
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          'Your co-author doctor (${p.assignedSpecialist?.name ?? "Specialist Mentor"}) has control to review and formally approve this protocol version to unlock Stage 07 (IEC Readiness).',
+                          'Pending sign-off from ${p.assignedSpecialist?.name ?? "Specialist Mentor"}.',
                           style: const TextStyle(fontSize: 11.5, color: Color(0xFF1E3A8A), height: 1.3),
                         ),
                       ],
@@ -420,7 +384,7 @@ class _Stage6ProtocolViewState extends ConsumerState<Stage6ProtocolView> {
                   ref.read(appStateProvider.notifier).advanceStage(p.id, ProjectStage.iecReadiness);
                 },
                 icon: const Icon(Icons.arrow_forward_rounded, size: 18),
-                label: const Text('Proceed to Stage 07: IEC Readiness Package'),
+                label: const Text('Next: Ethics Checklist'),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppTheme.doctorColor,
                   padding: const EdgeInsets.symmetric(vertical: 14),

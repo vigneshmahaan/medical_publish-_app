@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../../core/models/research_models.dart';
 import '../../core/services/groq_ai_service.dart';
 import '../../core/state/project_state.dart';
@@ -86,8 +88,8 @@ class _Stage1IdeaViewState extends ConsumerState<Stage1IdeaView> {
         setState(() => _isAnalyzing = false);
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Groq AI (Qwen 3.8-27b) Synthesized Research Question & MeSH Keywords!'),
-            behavior: SnackBarBehavior.floating,
+            content: Text('Research question & MeSH keywords ready.'),
+            behavior: SnackBarBehavior.fixed,
             backgroundColor: AppTheme.accentTeal,
           ),
         );
@@ -98,12 +100,66 @@ class _Stage1IdeaViewState extends ConsumerState<Stage1IdeaView> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('AI Response Error: $e'),
-            behavior: SnackBarBehavior.floating,
+            behavior: SnackBarBehavior.fixed,
             backgroundColor: Colors.red.shade700,
           ),
         );
       }
     }
+  }
+
+  InputDecoration _stageFieldDecoration({
+    required String hint,
+    required IconData icon,
+  }) {
+    const borderColor = Color(0xFFE2E8F0);
+    return InputDecoration(
+      hintText: hint,
+      hintStyle: GoogleFonts.inter(fontSize: 13, color: const Color(0xFF94A3B8)),
+      prefixIcon: Icon(icon, size: 18, color: const Color(0xFF64748B)),
+      filled: true,
+      fillColor: const Color(0xFFF8FAFC),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: borderColor),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: borderColor),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: Color(0xFF4F46E5), width: 1.4),
+      ),
+    );
+  }
+
+  Widget _buildFieldLabel(String label, {String? helper}) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(
+            label,
+            style: GoogleFonts.inter(
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+              color: AppTheme.primaryNavy,
+            ),
+          ),
+          if (helper != null)
+            Text(
+              helper,
+              style: GoogleFonts.inter(
+                fontSize: 10.5,
+                color: const Color(0xFF94A3B8),
+              ),
+            ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -112,244 +168,355 @@ class _Stage1IdeaViewState extends ConsumerState<Stage1IdeaView> {
     final hasAiOutput = widget.project.aiClarifiedQuestion.isNotEmpty;
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 28),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const PhiWarningBanner(),
-          const SizedBox(height: 16),
+          // Clinical Framing Card
+          Container(
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: const Color(0xFFE2E8F0)),
+              boxShadow: [
+                BoxShadow(
+                  color: const Color(0xFF0F172A).withValues(alpha: 0.04),
+                  blurRadius: 16,
+                  offset: const Offset(0, 5),
+                ),
+              ],
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    const Expanded(child: PhiWarningBanner()),
+                  ],
+                ),
+                const SizedBox(height: 16),
 
-          // Header Card
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
+                _buildFieldLabel('Study Title'),
+                TextField(
+                  controller: _titleController,
+                  style: GoogleFonts.inter(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w600,
+                    color: AppTheme.primaryNavy,
+                  ),
+                  decoration: _stageFieldDecoration(
+                    hint: 'e.g., SGLT2i Renal Outcomes in Elderly HFpEF',
+                    icon: Icons.edit_note_rounded,
+                  ),
+                ),
+                const SizedBox(height: 14),
+
+                _buildFieldLabel('Clinical Specialty'),
+                TextField(
+                  controller: _areaController,
+                  style: GoogleFonts.inter(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w500,
+                    color: AppTheme.primaryNavy,
+                  ),
+                  decoration: _stageFieldDecoration(
+                    hint: 'e.g., Cardiology, Nephrology, Oncology',
+                    icon: Icons.local_hospital_outlined,
+                  ),
+                ),
+                const SizedBox(height: 14),
+
+                _buildFieldLabel('Clinical Observation', helper: 'Cohort, setting & outcome'),
+                TextField(
+                  controller: _observationController,
+                  maxLines: 4,
+                  style: GoogleFonts.inter(
+                    fontSize: 13.5,
+                    height: 1.45,
+                    color: AppTheme.primaryNavy,
+                  ),
+                  decoration: _stageFieldDecoration(
+                    hint: 'Describe patient group, setting, and what you observed...',
+                    icon: Icons.notes_rounded,
+                  ),
+                ),
+                const SizedBox(height: 18),
+
+                // Refined Violet-Indigo AI Action Button
+                Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(15),
+                    onTap: _isAnalyzing ? null : _runAiClarification,
+                    child: Ink(
+                      height: 50,
+                      width: double.infinity,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(15),
+                        gradient: LinearGradient(
+                          colors: _isAnalyzing
+                              ? [const Color(0xFF6366F1), const Color(0xFF8B5CF6)]
+                              : [const Color(0xFF4338CA), const Color(0xFF7C3AED)],
+                          begin: Alignment.centerLeft,
+                          end: Alignment.centerRight,
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: const Color(0xFF6D28D9).withValues(alpha: 0.28),
+                            blurRadius: 14,
+                            offset: const Offset(0, 5),
+                          ),
+                        ],
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          if (_isAnalyzing)
+                            const SizedBox(
+                              width: 17,
+                              height: 17,
+                              child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                            )
+                          else
+                            const Icon(Icons.auto_awesome_rounded, size: 18, color: Color(0xFFFDE68A)),
+                          const SizedBox(width: 9),
+                          Text(
+                            _isAnalyzing ? 'Refining Research Question...' : 'Refine with AI',
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          if (hasAiOutput) ...[
+            const SizedBox(height: 18),
+            // Executive AI Analysis Result Card
+            Container(
+              padding: const EdgeInsets.all(18),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: const Color(0xFFDDD6FE), width: 1.2),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFF7C3AED).withValues(alpha: 0.06),
+                    blurRadius: 18,
+                    offset: const Offset(0, 6),
+                  ),
+                ],
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
                     children: [
                       Container(
-                        padding: const EdgeInsets.all(8),
+                        width: 32,
+                        height: 32,
                         decoration: BoxDecoration(
-                          color: AppTheme.accentCyan.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: BorderRadius.circular(10),
+                          gradient: const LinearGradient(
+                            colors: [Color(0xFF4F46E5), Color(0xFF7C3AED)],
+                          ),
                         ),
-                        child: const Icon(Icons.lightbulb_outline_rounded, color: AppTheme.accentCyan, size: 22),
+                        child: const Icon(Icons.psychology_rounded, color: Colors.white, size: 18),
                       ),
-                      const SizedBox(width: 12),
+                      const SizedBox(width: 10),
                       Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                        child: Text(
+                          'AI Research Question',
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 14.5,
+                            fontWeight: FontWeight.w800,
+                            color: AppTheme.primaryNavy,
+                          ),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFECFDF5),
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(color: const Color(0xFFA7F3D0)),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Text(
-                              'Stage 01: Clinical Observation & Question Framing',
-                              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+                            Container(
+                              width: 6,
+                              height: 6,
+                              decoration: const BoxDecoration(
+                                color: AppTheme.doctorColor,
+                                shape: BoxShape.circle,
+                              ),
                             ),
+                            const SizedBox(width: 5),
                             Text(
-                              'Describe your clinical observation or puzzle. The AI Companion helps sharpen the research objective.',
-                              style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
+                              '${widget.project.clarityScore.toStringAsFixed(0)}% Clarity',
+                              style: GoogleFonts.inter(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                                color: AppTheme.doctorColor,
+                              ),
                             ),
                           ],
                         ),
                       ),
                     ],
                   ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 16),
+                  const SizedBox(height: 14),
 
-          // Working Title
-          const Text('Working Research Title', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
-          const SizedBox(height: 6),
-          TextField(
-            controller: _titleController,
-            decoration: const InputDecoration(
-              hintText: 'e.g., Evaluating Renal & Functional Outcomes of SGLT2i in Elderly HFpEF',
-            ),
-          ),
-          const SizedBox(height: 14),
-
-          // Clinical Discipline
-          const Text('Clinical Discipline / Specialty', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
-          const SizedBox(height: 6),
-          TextField(
-            controller: _areaController,
-            decoration: const InputDecoration(
-              hintText: 'e.g., Cardiovascular Medicine, Nephrology, Oncology',
-            ),
-          ),
-          const SizedBox(height: 14),
-
-          // Raw Clinical Observation
-          const Text('Clinical Observation or Unanswered Problem', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
-          const SizedBox(height: 4),
-          const Text(
-            'What specific pattern, patient outcome, or treatment variance did you observe in your ward or clinic?',
-            style: TextStyle(fontSize: 11, color: AppTheme.textMuted),
-          ),
-          const SizedBox(height: 8),
-          TextField(
-            controller: _observationController,
-            maxLines: 4,
-            decoration: const InputDecoration(
-              hintText: 'Describe patient demographics, setting, intervention, and what puzzled you...',
-            ),
-          ),
-          const SizedBox(height: 14),
-
-          // AI Action Button
-          Center(
-            child: SizedBox(
-              width: double.infinity,
-              child: ElevatedButton.icon(
-                onPressed: _isAnalyzing ? null : _runAiClarification,
-                icon: _isAnalyzing
-                    ? const SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
-                      )
-                    : const Icon(Icons.auto_awesome_rounded, size: 18, color: Colors.amberAccent),
-                label: Text(
-                  _isAnalyzing ? 'Analyzing Clinical Concepts...' : 'Run AI Companion Clarification',
-                  style: const TextStyle(fontWeight: FontWeight.w700),
-                ),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppTheme.aiPurple,
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                ),
-              ),
-            ),
-          ),
-
-          if (hasAiOutput) ...[
-            const SizedBox(height: 20),
-            // AI Analysis Results Card
-            Card(
-              color: const Color(0xFFFBF8FF), // Light purple tint
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-                side: const BorderSide(color: Color(0xFFE9D5FF), width: 1.2),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Expanded(
-                          child: Row(
-                            children: const [
-                              Icon(Icons.psychology_outlined, color: AppTheme.aiPurple, size: 20),
-                              SizedBox(width: 8),
-                              Expanded(
-                                child: Text(
-                                  'AI-Clarified Research Question',
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w700,
-                                    color: AppTheme.aiPurple,
-                                  ),
-                                  overflow: TextOverflow.ellipsis,
-                                ),
+                  // Quoted Research Question with Left Accent Bar & Quick Copy
+                  Container(
+                    padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF8FAFC),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: const Color(0xFFE2E8F0)),
+                    ),
+                    child: IntrinsicHeight(
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Container(
+                            width: 3,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(2),
+                              gradient: const LinearGradient(
+                                colors: [Color(0xFF4F46E5), Color(0xFF7C3AED)],
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
                               ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        // Clarity Score Gauge
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFDCFCE7), // Light green
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: const Color(0xFF86EFAC)),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(Icons.speed_rounded, size: 13, color: AppTheme.doctorColor),
-                              const SizedBox(width: 4),
-                              Text(
-                                '${widget.project.clarityScore.toStringAsFixed(0)}% Clarity',
-                                style: const TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w700,
-                                  color: AppTheme.doctorColor,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: const Color(0xFFE2E8F0)),
-                      ),
-                      child: Text(
-                        widget.project.aiClarifiedQuestion,
-                        style: const TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w500,
-                          height: 1.5,
-                          color: AppTheme.textPrimary,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 14),
-                    const Text(
-                      'Identified MeSH (Medical Subject Headings) Keywords:',
-                      style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: AppTheme.textSecondary),
-                    ),
-                    const SizedBox(height: 6),
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: 6,
-                      children: widget.project.meshKeywords.map((kw) {
-                        return Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFF8FAFC),
-                            borderRadius: BorderRadius.circular(6),
-                            border: Border.all(color: const Color(0xFF94A3B8), width: 1.2),
-                          ),
-                          child: Text(
-                            kw,
-                            style: const TextStyle(
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w700,
-                              color: Color(0xFF0F172A),
                             ),
                           ),
-                        );
-                      }).toList(),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              widget.project.aiClarifiedQuestion,
+                              style: GoogleFonts.inter(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w500,
+                                height: 1.55,
+                                color: AppTheme.primaryNavy,
+                              ),
+                            ),
+                          ),
+                          IconButton(
+                            tooltip: 'Copy question',
+                            visualDensity: VisualDensity.compact,
+                            icon: const Icon(Icons.copy_rounded, size: 16, color: Color(0xFF64748B)),
+                            onPressed: () {
+                              Clipboard.setData(ClipboardData(text: widget.project.aiClarifiedQuestion));
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text('Research question copied.'),
+                                  duration: Duration(seconds: 1),
+                                  behavior: SnackBarBehavior.fixed,
+                                ),
+                              );
+                            },
+                          ),
+                        ],
+                      ),
                     ),
-                    const SizedBox(height: 16),
-                    // Advance to Stage 02 CTA
-                    SizedBox(
-                      width: double.infinity,
-                      child: ElevatedButton.icon(
-                        onPressed: () {
-                          notifier.advanceStage(widget.project.id, ProjectStage.pico);
-                        },
-                        icon: const Icon(Icons.arrow_forward_rounded, size: 18),
-                        label: const Text('Confirm & Proceed to Stage 02: PICO/PECO'),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppTheme.primaryNavy,
+                  ),
+                  const SizedBox(height: 16),
+
+                  Text(
+                    'MeSH Keywords',
+                    style: GoogleFonts.inter(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w700,
+                      color: AppTheme.textSecondary,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 7,
+                    runSpacing: 7,
+                    children: widget.project.meshKeywords.map((kw) {
+                      return Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFEEF2FF),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: const Color(0xFFC7D2FE)),
+                        ),
+                        child: Text(
+                          kw,
+                          style: GoogleFonts.inter(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w600,
+                            color: const Color(0xFF3730A3),
+                          ),
+                        ),
+                      );
+                    }).toList(),
+                  ),
+                  const SizedBox(height: 18),
+
+                  // Glossy Obsidian Next CTA
+                  Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(15),
+                      onTap: () => notifier.advanceStage(widget.project.id, ProjectStage.pico),
+                      child: Ink(
+                        height: 50,
+                        width: double.infinity,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(15),
+                          gradient: const LinearGradient(
+                            colors: [Color(0xFF1E293B), Color(0xFF090D16)],
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: const Color(0xFF0F172A).withValues(alpha: 0.2),
+                              blurRadius: 12,
+                              offset: const Offset(0, 5),
+                            ),
+                          ],
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              'Next: PICO Builder',
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w700,
+                                color: Colors.white,
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Container(
+                              width: 24,
+                              height: 24,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: Colors.white.withValues(alpha: 0.14),
+                              ),
+                              child: const Icon(Icons.arrow_forward_rounded, size: 14, color: Colors.white),
+                            ),
+                          ],
                         ),
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
           ],

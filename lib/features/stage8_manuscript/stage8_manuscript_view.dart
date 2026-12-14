@@ -73,42 +73,6 @@ class Stage8ManuscriptView extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header Card
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(14),
-              child: Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: AppTheme.doctorColor.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: const Icon(Icons.menu_book_rounded, color: AppTheme.doctorColor, size: 22),
-                  ),
-                  const SizedBox(width: 12),
-                  const Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Stage 08: Manuscript Package & Export Center',
-                          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
-                        ),
-                        Text(
-                          'Complete IMRaD compilation of project rationale, PICO, methods, references, and exportable packages.',
-                          style: TextStyle(fontSize: 11.5, color: AppTheme.textSecondary),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 16),
-
           // Export Action Bar
           Card(
             color: const Color(0xFFF8FAFC),
@@ -117,7 +81,7 @@ class Stage8ManuscriptView extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Multi-Format Export Options', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+                  const Text('Export', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
                   const SizedBox(height: 10),
                   Row(
                     children: [
@@ -169,7 +133,7 @@ class Stage8ManuscriptView extends ConsumerWidget {
                             borderRadius: BorderRadius.circular(4),
                             border: Border.all(color: Colors.amber.shade200),
                           ),
-                          child: const Text('PRE-SUBMISSION DRAFT — FOR HUMAN PEER REVIEW', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: Colors.amber)),
+                          child: const Text('DRAFT — FOR PEER REVIEW', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: Colors.amber)),
                         ),
                         const SizedBox(height: 10),
                         Text(

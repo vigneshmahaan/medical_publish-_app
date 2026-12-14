@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../../core/models/research_models.dart';
 import '../../core/state/project_state.dart';
 import '../../core/theme/app_theme.dart';
@@ -58,72 +59,176 @@ class _ProjectWorkspaceScreenState extends ConsumerState<ProjectWorkspaceScreen>
         break;
     }
 
+    final role = state.activeRole;
+    final currentUser = state.currentUser;
+    final roleColor =
+        role == UserRole.specialist ? AppTheme.doctorColor : AppTheme.researcherColor;
+    final unreadCount = role == UserRole.specialist
+        ? state.projects.where((p) => p.assignedSpecialist == null).length
+        : state.projects
+            .where((p) =>
+                p.specialistRequest?.status == RequestStatus.pending ||
+                p.assignedSpecialist != null)
+            .length;
+    final headerGradient = role == UserRole.specialist
+        ? const [Color(0xFF071917), Color(0xFF0C2E28), Color(0xFF065F46)]
+        : const [Color(0xFF091122), Color(0xFF132245), Color(0xFF1E3A8A)];
+
     return Scaffold(
+      backgroundColor: AppTheme.bgSurface,
       body: Column(
         children: [
-          // Global Role Switcher Header
-          const RoleHeaderBar(),
-
-          // Project Subheader
+          // Unified Flowing Workspace Header
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-            color: Colors.white,
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        project.title,
-                        style: const TextStyle(
-                          fontSize: 14.5,
-                          fontWeight: FontWeight.w700,
-                          color: AppTheme.primaryNavy,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      const SizedBox(height: 2),
-                      Wrap(
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [
-                          Text(
-                            project.clinicalArea,
-                            style: const TextStyle(fontSize: 11, color: AppTheme.textSecondary),
-                          ),
-                          const SizedBox(width: 6),
-                          const Text('•', style: TextStyle(color: Colors.grey, fontSize: 11)),
-                          const SizedBox(width: 6),
-                          Text(
-                            'Mentor: ${project.assignedSpecialist?.name ?? "Unassigned"}',
-                            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppTheme.doctorColor),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
+            width: double.infinity,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: headerGradient,
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              borderRadius: const BorderRadius.vertical(bottom: Radius.circular(24)),
+              boxShadow: [
+                BoxShadow(
+                  color: const Color(0xFF0F172A).withValues(alpha: 0.14),
+                  blurRadius: 18,
+                  offset: const Offset(0, 6),
                 ),
-                // Return to active stage button if user clicked on another stage
-                if (_viewingStageOverride != null && _viewingStageOverride != project.currentStage) ...[
-                  const SizedBox(width: 6),
-                  TextButton.icon(
-                    onPressed: () {
-                      setState(() => _viewingStageOverride = null);
-                    },
-                    icon: const Icon(Icons.my_location_rounded, size: 13),
-                    label: Text('Stage ${project.currentStage.stepNumber}'),
-                    style: TextButton.styleFrom(
-                      foregroundColor: AppTheme.accentCyan,
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-                      textStyle: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
-                    ),
-                  ),
-                ],
               ],
             ),
+            child: SafeArea(
+              bottom: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 10, 16, 18),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Back + Brand + Actions Row
+                    Row(
+                      children: [
+                        Material(
+                          color: Colors.white.withValues(alpha: 0.12),
+                          shape: const CircleBorder(),
+                          child: InkWell(
+                            customBorder: const CircleBorder(),
+                            onTap: () => Navigator.of(context).pop(),
+                            child: Container(
+                              width: 36,
+                              height: 36,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
+                              ),
+                              child: const Icon(
+                                Icons.arrow_back_rounded,
+                                color: Colors.white,
+                                size: 18,
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        RoleHeaderBar.buildBrandRow(darkSurface: true),
+                        const Spacer(),
+                        RoleHeaderBar.buildNotificationButton(
+                          context: context,
+                          ref: ref,
+                          state: state,
+                          unreadCount: unreadCount,
+                          darkSurface: true,
+                          isInsideWorkspace: true,
+                        ),
+                        const SizedBox(width: 8),
+                        RoleHeaderBar.buildAccountMenuButton(
+                          context: context,
+                          ref: ref,
+                          currentUser: currentUser,
+                          roleColor: roleColor,
+                          darkSurface: true,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+
+                    // Study Metadata Eyebrow + Optional Return-to-Stage Pill
+                    Row(
+                      children: [
+                        Container(
+                          width: 3,
+                          height: 12,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(2),
+                            gradient: const LinearGradient(
+                              colors: [Color(0xFF38BDF8), Color(0xFF818CF8)],
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            '${project.clinicalArea}  ·  Mentor: ${project.assignedSpecialist?.name ?? "Unassigned"}',
+                            style: GoogleFonts.inter(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w600,
+                              color: const Color(0xFFBAE6FD),
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        if (_viewingStageOverride != null &&
+                            _viewingStageOverride != project.currentStage) ...[
+                          const SizedBox(width: 8),
+                          Material(
+                            color: Colors.white.withValues(alpha: 0.14),
+                            borderRadius: BorderRadius.circular(20),
+                            child: InkWell(
+                              borderRadius: BorderRadius.circular(20),
+                              onTap: () => setState(() => _viewingStageOverride = null),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const Icon(Icons.my_location_rounded, size: 12, color: Colors.cyanAccent),
+                                    const SizedBox(width: 4),
+                                    Text(
+                                      'Stage ${project.currentStage.stepNumber}',
+                                      style: GoogleFonts.inter(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w700,
+                                        color: Colors.white,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+
+                    // Study Title
+                    Text(
+                      project.title,
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w800,
+                        color: Colors.white,
+                        letterSpacing: -0.4,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
+              ),
+            ),
           ),
-          const Divider(height: 1),
 
           // Interactive 8-Stage Progress Stepper
           StageStepperBar(
@@ -136,7 +241,6 @@ class _ProjectWorkspaceScreenState extends ConsumerState<ProjectWorkspaceScreen>
               });
             },
           ),
-          const Divider(height: 1),
 
           // Main Stage Workspace Body
           Expanded(child: stageContent),

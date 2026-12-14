@@ -192,6 +192,8 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
 
   Future<void> _performInitialization() async {
     try {
+      await Future<void>.delayed(Duration.zero);
+      if (!mounted) return;
       await ref.read(appStateProvider.notifier).refreshFromNeonDb();
     } catch (e) {
       debugPrint('[Splash] Startup initialization note: $e');

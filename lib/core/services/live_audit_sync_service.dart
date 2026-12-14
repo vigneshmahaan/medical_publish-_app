@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import '../models/research_models.dart';
+import 'neondb_service.dart';
 
 class LiveAuditSyncService {
   static void syncToAdminWeb({
@@ -104,17 +105,11 @@ class LiveAuditSyncService {
   }
 
   static void _pushHttpAsync(String jsonPayload) {
-    final urls = [
-      'http://localhost:5000/api/live-sync-push',
-      'https://medical-app-backend-tovg.onrender.com/api/live-sync-push',
-    ];
-
-    for (final url in urls) {
-      http.post(
-        Uri.parse(url),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonPayload,
-      ).catchError((_) => http.Response('', 500));
-    }
+    final url = '${NeonDbService.apiBaseUrl}/api/live-sync-push';
+    http.post(
+      Uri.parse(url),
+      headers: {'Content-Type': 'application/json'},
+      body: jsonPayload,
+    ).catchError((_) => http.Response('', 500));
   }
 }

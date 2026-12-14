@@ -73,8 +73,8 @@ class _Stage2PicoViewState extends ConsumerState<Stage2PicoView> with SingleTick
         setState(() => _isAiStructuring = false);
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Groq AI (Qwen 3.8-27b) Auto-Structured PICO Framework!'),
-            behavior: SnackBarBehavior.floating,
+            content: Text('PICO framework auto-filled.'),
+            behavior: SnackBarBehavior.fixed,
             backgroundColor: AppTheme.accentTeal,
           ),
         );
@@ -85,7 +85,7 @@ class _Stage2PicoViewState extends ConsumerState<Stage2PicoView> with SingleTick
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('PICO AI extraction error: $e'),
-            behavior: SnackBarBehavior.floating,
+            behavior: SnackBarBehavior.fixed,
           ),
         );
       }
@@ -107,7 +107,7 @@ class _Stage2PicoViewState extends ConsumerState<Stage2PicoView> with SingleTick
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
         content: Text('PICO Framework Saved & Verified!'),
-        behavior: SnackBarBehavior.floating,
+        behavior: SnackBarBehavior.fixed,
       ),
     );
   }
@@ -129,9 +129,9 @@ class _Stage2PicoViewState extends ConsumerState<Stage2PicoView> with SingleTick
             indicatorColor: AppTheme.accentCyan,
             indicatorWeight: 3,
             labelStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
-            tabs: const [
-              Tab(icon: Icon(Icons.schema_rounded, size: 18), text: '1. PICO / PECO Builder'),
-              Tab(icon: Icon(Icons.menu_book_rounded, size: 18), text: '2. Evidence & PubMed (3)'),
+            tabs: [
+              const Tab(icon: Icon(Icons.schema_rounded, size: 18), text: 'PICO Builder'),
+              Tab(icon: const Icon(Icons.menu_book_rounded, size: 18), text: 'Evidence (${widget.project.citations.length})'),
             ],
           ),
         ),
@@ -147,42 +147,6 @@ class _Stage2PicoViewState extends ConsumerState<Stage2PicoView> with SingleTick
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Stage Intro Card
-                    Card(
-                      child: Padding(
-                        padding: const EdgeInsets.all(14),
-                        child: Row(
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.all(8),
-                              decoration: BoxDecoration(
-                                color: AppTheme.accentCyan.withValues(alpha: 0.12),
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: const Icon(Icons.tune_rounded, color: AppTheme.accentCyan, size: 22),
-                            ),
-                            const SizedBox(width: 12),
-                            const Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    'PICO / PECO Structuring Gateway',
-                                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
-                                  ),
-                                  Text(
-                                    'Completing Population, Intervention, Comparison, and Outcome unlocks Specialist Matching.',
-                                    style: TextStyle(fontSize: 11.5, color: AppTheme.textSecondary),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-
                     // AI Auto-Structure Trigger Button
                     SizedBox(
                       width: double.infinity,
@@ -196,7 +160,7 @@ class _Stage2PicoViewState extends ConsumerState<Stage2PicoView> with SingleTick
                               )
                             : const Icon(Icons.auto_awesome, color: AppTheme.accentCyan, size: 18),
                         label: Text(
-                          _isAiStructuring ? 'Groq AI Synthesizing PICO...' : 'AI Auto-Extract PICO from Observation (Groq Qwen)',
+                          _isAiStructuring ? 'Auto-filling...' : 'Auto-Fill PICO',
                           style: const TextStyle(color: AppTheme.primaryNavy, fontWeight: FontWeight.w700, fontSize: 12.5),
                         ),
                         style: OutlinedButton.styleFrom(
@@ -211,44 +175,40 @@ class _Stage2PicoViewState extends ConsumerState<Stage2PicoView> with SingleTick
                     // P: Population
                     _buildPicoField(
                       letter: 'P',
-                      title: 'Population / Patients / Problem',
-                      subtitle: 'Who are the patients? Demographics, clinical criteria, stage.',
+                      title: 'Population (P)',
                       color: Colors.blue.shade700,
                       controller: _populationController,
-                      hint: 'e.g. Adult outpatients aged ≥65 with HFpEF (LVEF ≥ 50%)...',
+                      hint: 'Age, condition, clinical criteria (e.g. Adults ≥65 with HFpEF)',
                     ),
                     const SizedBox(height: 12),
 
                     // I: Intervention
                     _buildPicoField(
                       letter: 'I',
-                      title: 'Intervention / Exposure (PECO)',
-                      subtitle: 'What specific drug, diagnostic tool, or exposure is being studied?',
+                      title: 'Intervention (I)',
                       color: Colors.teal.shade700,
                       controller: _interventionController,
-                      hint: 'e.g. SGLT2 inhibitor (Empagliflozin 10mg / Dapagliflozin 10mg)...',
+                      hint: 'Drug, device, or exposure (e.g. Empagliflozin 10mg)',
                     ),
                     const SizedBox(height: 12),
 
                     // C: Comparison
                     _buildPicoField(
                       letter: 'C',
-                      title: 'Comparison / Control Group',
-                      subtitle: 'What is the benchmark? Standard of care, placebo, or unexposed?',
+                      title: 'Comparison (C)',
                       color: Colors.amber.shade800,
                       controller: _comparisonController,
-                      hint: 'e.g. Standard guideline-directed medical therapy alone without SGLT2i...',
+                      hint: 'Standard care, placebo, or control group',
                     ),
                     const SizedBox(height: 12),
 
                     // O: Outcome
                     _buildPicoField(
                       letter: 'O',
-                      title: 'Outcome (Primary & Secondary)',
-                      subtitle: 'Measurable endpoints (e.g. 6-month rehospitalization, delta-eGFR).',
+                      title: 'Outcome (O)',
                       color: Colors.purple.shade700,
                       controller: _outcomeController,
-                      hint: 'e.g. Primary: 6-month rehospitalization. Secondary: 6MWD and eGFR...',
+                      hint: 'Primary & secondary endpoints (e.g. 6-month readmission)',
                     ),
                     const SizedBox(height: 12),
 
@@ -259,7 +219,7 @@ class _Stage2PicoViewState extends ConsumerState<Stage2PicoView> with SingleTick
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Text('Timeframe / Follow-up', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                              const Text('Timeframe', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
                               const SizedBox(height: 4),
                               TextField(
                                 controller: _timeframeController,
@@ -273,7 +233,7 @@ class _Stage2PicoViewState extends ConsumerState<Stage2PicoView> with SingleTick
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Text('Clinical Setting', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                              const Text('Setting', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
                               const SizedBox(height: 4),
                               TextField(
                                 controller: _settingController,
@@ -293,7 +253,7 @@ class _Stage2PicoViewState extends ConsumerState<Stage2PicoView> with SingleTick
                           child: OutlinedButton.icon(
                             onPressed: _savePico,
                             icon: const Icon(Icons.save_outlined, size: 18),
-                            label: const Text('Save PICO Draft'),
+                            label: const Text('Save Draft'),
                           ),
                         ),
                         const SizedBox(width: 12),
@@ -306,7 +266,7 @@ class _Stage2PicoViewState extends ConsumerState<Stage2PicoView> with SingleTick
                                   }
                                 : null,
                             icon: const Icon(Icons.person_search_rounded, size: 18),
-                            label: const Text('Unlock Specialist (Stage 3)'),
+                            label: const Text('Find Specialist'),
                             style: ElevatedButton.styleFrom(
                               backgroundColor: AppTheme.doctorColor,
                             ),
@@ -327,7 +287,7 @@ class _Stage2PicoViewState extends ConsumerState<Stage2PicoView> with SingleTick
                     children: [
                       const Expanded(
                         child: Text(
-                          'PubMed & Europe PMC Grounding',
+                          'PubMed & Europe PMC Citations',
                           style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -342,18 +302,13 @@ class _Stage2PicoViewState extends ConsumerState<Stage2PicoView> with SingleTick
                           border: Border.all(color: Colors.blue.shade200),
                         ),
                         child: const Text(
-                          'Verified PMIDs Only',
+                          'PMID Linked',
                           style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, color: Colors.blue),
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 6),
-                  const Text(
-                    'To prevent fabricated citations, the system links project claims directly to indexed clinical trials.',
-                    style: TextStyle(fontSize: 11.5, color: AppTheme.textSecondary),
-                  ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 12),
 
                   ...widget.project.citations.map((citation) {
                     return Card(
@@ -438,7 +393,6 @@ class _Stage2PicoViewState extends ConsumerState<Stage2PicoView> with SingleTick
   Widget _buildPicoField({
     required String letter,
     required String title,
-    required String subtitle,
     required Color color,
     required TextEditingController controller,
     required String hint,
@@ -465,11 +419,6 @@ class _Stage2PicoViewState extends ConsumerState<Stage2PicoView> with SingleTick
             const SizedBox(width: 8),
             Text(title, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
           ],
-        ),
-        const SizedBox(height: 2),
-        Padding(
-          padding: const EdgeInsets.only(left: 32),
-          child: Text(subtitle, style: const TextStyle(fontSize: 11, color: AppTheme.textMuted)),
         ),
         const SizedBox(height: 6),
         TextField(

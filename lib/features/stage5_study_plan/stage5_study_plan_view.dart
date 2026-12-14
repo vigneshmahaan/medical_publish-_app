@@ -76,8 +76,8 @@ class _Stage5StudyPlanViewState extends ConsumerState<Stage5StudyPlanView> {
         setState(() => _isGeneratingStats = false);
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Groq AI (Qwen 3.8-27b) Generated Sample Size & Statistical Plan!'),
-            behavior: SnackBarBehavior.floating,
+            content: Text('Sample size & statistical plan ready.'),
+            behavior: SnackBarBehavior.fixed,
             backgroundColor: AppTheme.accentTeal,
           ),
         );
@@ -88,7 +88,7 @@ class _Stage5StudyPlanViewState extends ConsumerState<Stage5StudyPlanView> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Statistical AI error: $e'),
-            behavior: SnackBarBehavior.floating,
+            behavior: SnackBarBehavior.fixed,
           ),
         );
       }
@@ -120,8 +120,8 @@ class _Stage5StudyPlanViewState extends ConsumerState<Stage5StudyPlanView> {
 
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
-        content: Text('Protocol Draft Generated & Submitted for Specialist Sign-off!'),
-        behavior: SnackBarBehavior.floating,
+        content: Text('Protocol submitted for review.'),
+        behavior: SnackBarBehavior.fixed,
       ),
     );
   }
@@ -133,43 +133,8 @@ class _Stage5StudyPlanViewState extends ConsumerState<Stage5StudyPlanView> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(14),
-              child: Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: AppTheme.accentCyan.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: const Icon(Icons.assignment_outlined, color: AppTheme.accentCyan, size: 22),
-                  ),
-                  const SizedBox(width: 12),
-                  const Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Stage 05: Collaborative Study Plan Builder',
-                          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
-                        ),
-                        Text(
-                          'Define design, eligibility criteria, measurable endpoints, and deterministic sample sizing.',
-                          style: TextStyle(fontSize: 11.5, color: AppTheme.textSecondary),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 16),
-
           // Study Design
-          const Text('Study Design Architecture', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
+          const Text('Study Design', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
           const SizedBox(height: 6),
           TextField(
             controller: _designController,
@@ -178,7 +143,7 @@ class _Stage5StudyPlanViewState extends ConsumerState<Stage5StudyPlanView> {
           const SizedBox(height: 14),
 
           // Setting & Population
-          const Text('Clinical Setting & Institution Scope', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
+          const Text('Clinical Setting', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
           const SizedBox(height: 6),
           TextField(
             controller: _settingController,
@@ -190,8 +155,8 @@ class _Stage5StudyPlanViewState extends ConsumerState<Stage5StudyPlanView> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text('Inclusion Criteria Matrix', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
-              Text('${_inclusionList.length} criteria defined', style: const TextStyle(fontSize: 11, color: AppTheme.textSecondary)),
+              const Text('Inclusion Criteria', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
+              Text('${_inclusionList.length} added', style: const TextStyle(fontSize: 11, color: AppTheme.textSecondary)),
             ],
           ),
           const SizedBox(height: 6),
@@ -253,8 +218,8 @@ class _Stage5StudyPlanViewState extends ConsumerState<Stage5StudyPlanView> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text('Exclusion Criteria Matrix', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
-              Text('${_exclusionList.length} criteria defined', style: const TextStyle(fontSize: 11, color: AppTheme.textSecondary)),
+              const Text('Exclusion Criteria', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
+              Text('${_exclusionList.length} added', style: const TextStyle(fontSize: 11, color: AppTheme.textSecondary)),
             ],
           ),
           const SizedBox(height: 6),
@@ -313,7 +278,7 @@ class _Stage5StudyPlanViewState extends ConsumerState<Stage5StudyPlanView> {
           const SizedBox(height: 18),
 
           // Primary & Secondary Endpoints
-          const Text('Primary Measurable Endpoint', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
+          const Text('Primary Endpoint', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
           const SizedBox(height: 6),
           TextField(
             controller: _primaryEndpointController,
@@ -344,7 +309,7 @@ class _Stage5StudyPlanViewState extends ConsumerState<Stage5StudyPlanView> {
                     )
                   : const Icon(Icons.calculate_outlined, color: AppTheme.accentCyan, size: 18),
               label: Text(
-                _isGeneratingStats ? 'Groq AI Calculating Power & Sample Size...' : 'AI Calculate Sample Size & Statistical Plan (Groq Qwen)',
+                _isGeneratingStats ? 'Calculating...' : 'Auto-Calculate Stats',
                 style: const TextStyle(color: AppTheme.primaryNavy, fontWeight: FontWeight.w700, fontSize: 12.5),
               ),
               style: OutlinedButton.styleFrom(
@@ -364,7 +329,7 @@ class _Stage5StudyPlanViewState extends ConsumerState<Stage5StudyPlanView> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('Sample Size Target (N)', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
+                    const Text('Sample Size (N)', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
                     const SizedBox(height: 6),
                     TextField(
                       controller: _sampleSizeController,
@@ -380,7 +345,7 @@ class _Stage5StudyPlanViewState extends ConsumerState<Stage5StudyPlanView> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('Power & Alpha Rationale', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
+                    const Text('Power & Alpha', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
                     const SizedBox(height: 6),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
@@ -401,7 +366,7 @@ class _Stage5StudyPlanViewState extends ConsumerState<Stage5StudyPlanView> {
           ),
           const SizedBox(height: 14),
 
-          const Text('Statistical Analysis Strategy', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
+          const Text('Statistical Plan', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
           const SizedBox(height: 6),
           TextField(
             controller: _statsPlanController,
@@ -416,7 +381,7 @@ class _Stage5StudyPlanViewState extends ConsumerState<Stage5StudyPlanView> {
             child: ElevatedButton.icon(
               onPressed: _generateAndSubmitProtocol,
               icon: const Icon(Icons.rate_review_rounded, size: 18),
-              label: const Text('Compile Protocol & Submit for Specialist Review (Stage 6)'),
+              label: const Text('Submit for Review'),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppTheme.primaryNavy,
                 padding: const EdgeInsets.symmetric(vertical: 14),

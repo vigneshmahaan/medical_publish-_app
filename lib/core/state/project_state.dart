@@ -130,8 +130,8 @@ class AppStateNotifier extends Notifier<AppState> {
       specialists: initialState.specialists,
     );
 
-    // Asynchronously connect to NeonDB and load live records
-    Future.microtask(() => initFromNeonDb());
+    // Asynchronously connect to NeonDB after the initial widget frame finishes building
+    Future(() => initFromNeonDb());
 
     return initialState;
   }
@@ -368,6 +368,15 @@ class AppStateNotifier extends Notifier<AppState> {
       return false;
     }
 
+    _applyAuthenticatedUser(user);
+    return true;
+  }
+
+  void completeExternalLogin(UserProfile user) {
+    _applyAuthenticatedUser(user);
+  }
+
+  void _applyAuthenticatedUser(UserProfile user) {
     final userRole = user.role == 'specialist'
         ? UserRole.specialist
         : (user.role == 'admin' ? UserRole.admin : UserRole.researcher);
@@ -405,8 +414,6 @@ class AppStateNotifier extends Notifier<AppState> {
       auditEvents: state.auditEvents,
       specialists: state.specialists,
     );
-
-    return true;
   }
 
   String createNewProject({
@@ -793,6 +800,7 @@ class AppStateNotifier extends Notifier<AppState> {
         lastUpdated: DateTime.now(),
       );
 
+      NeonDbService.insertProtocolVersion(projectId, updatedLast);
       NeonDbService.upsertProject(updated);
       return updated;
     });
