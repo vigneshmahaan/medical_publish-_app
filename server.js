@@ -20,6 +20,7 @@ const { Pool } = require('pg');
 const app = express();
 const PORT = process.env.PORT || 5000;
 const NEON_AUTH_BASE_URL = (process.env.NEON_AUTH_BASE_URL || '').replace(/\/$/, '');
+const ADMIN_API_TOKEN = process.env.ADMIN_API_TOKEN || '';
 
 // PostgreSQL Connection Pool
 const pool = new Pool({
@@ -32,6 +33,28 @@ const pool = new Pool({
 // Middleware
 app.use(cors());
 app.use(express.json({ limit: '10mb' }));
+
+function requireAdminApiToken(req, res, next) {
+  const expectedToken = Buffer.from(ADMIN_API_TOKEN);
+  if (expectedToken.length < 32) {
+    return res.status(503).json({
+      error: 'Database reset is disabled until a 32-character ADMIN_API_TOKEN is configured.',
+    });
+  }
+
+  const authorization = req.get('authorization') || '';
+  const supplied = authorization.match(/^Bearer\s+(.+)$/i)?.[1]?.trim() || '';
+  const suppliedToken = Buffer.from(supplied);
+
+  if (
+    suppliedToken.length !== expectedToken.length ||
+    !crypto.timingSafeEqual(suppliedToken, expectedToken)
+  ) {
+    return res.status(401).json({ error: 'Unauthorized.' });
+  }
+
+  next();
+}
 
 // Serve Super Admin Portal statically
 app.use('/admin', express.static(path.join(__dirname, 'super_admin_web')));
@@ -1073,7 +1096,7 @@ app.get('/api/live-sync', async (req, res) => {
 // ---------------------------------------------------------------------------
 // DATABASE RESET / CLEAN ENDPOINT (LIVE DATA ONLY)
 // ---------------------------------------------------------------------------
-app.post('/api/clean-database', async (req, res) => {
+app.post('/api/clean-database', requireAdminApiToken, async (req, res) => {
   try {
     await pool.query('DELETE FROM chat_messages;');
     await pool.query('DELETE FROM protocol_versions;');
