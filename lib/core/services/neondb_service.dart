@@ -8,11 +8,9 @@ import '../mock_data/mock_clinical_data.dart';
 class NeonDbService {
   static String get apiBaseUrl {
     const fromEnv = String.fromEnvironment('API_BASE_URL');
-    if (fromEnv.isNotEmpty) return fromEnv;
-    if (!kIsWeb && Platform.isAndroid) {
-      return 'http://10.0.2.2:5000';
-    }
-    return 'http://localhost:5000';
+    return fromEnv.isNotEmpty
+        ? fromEnv
+        : 'https://clinresearch-backend-api.onrender.com';
   }
 
   static bool get isTestEnvironment {
